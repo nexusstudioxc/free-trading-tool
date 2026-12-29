@@ -1,6 +1,6 @@
 # Free Trading Tools
 
-**Practical, free tools for traders — built by Nexus Studio.**
+**Practical, free tools for traders ,built by Nexus Studio.**
 
 A growing collection of free trading tools designed to help traders analyze risk, evaluate strategies, understand performance, and make more informed decisions.
 
@@ -17,14 +17,6 @@ Our goal is simple: make useful trading tools accessible to everyone, without un
 ## What You'll Find Here
 
 This repository is home to free trading tools developed by **Nexus Studio**.
-
-The collection will continue to grow, covering different areas of trading:
-
-- **Risk Management** — understand position risk, drawdowns, and capital exposure.
-- **Trading Analysis** — evaluate trade statistics and strategy assumptions.
-- **Performance Analysis** — explore trading results and identify patterns.
-- **Trading Calculators** — calculate, compare, and test different trading scenarios.
-- **Trader Productivity** — practical utilities to make trading workflows easier.
 
 New tools, features, and improvements will be added over time.
 
