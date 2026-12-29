@@ -1,133 +1,110 @@
-[README.md](https://github.com/user-attachments/files/36972927/README.1.md)
-# free-trading-tool
-Free client-side trading utilities &amp; calculators 
 # Free Trading Tools
 
-**Practical, free tools for traders --- built by Nexus Studio.**
+**Practical, free tools for traders — built by Nexus Studio.**
 
-A growing collection of browser-based trading tools designed to help
-traders analyze risk, evaluate strategies, and make more informed
-decisions.
+A growing collection of free trading tools designed to help traders analyze risk, evaluate strategies, understand performance, and make more informed decisions.
 
-The goal is to keep useful trading utilities accessible: no unnecessary
-complexity, no account required, and no backend needed for tools that
-run locally in your browser.
+Our goal is simple: make useful trading tools accessible to everyone, without unnecessary complexity.
 
-```{=html}
 <p align="center">
-```
-`<a href="https://nexus-studio-1ld.pages.dev/">`{=html}`<strong>`{=html}Explore
-Nexus Studio`</strong>`{=html}`</a>`{=html}
-```{=html}
+  <a href="https://nexus-studio-1ld.pages.dev/">
+    <strong>Explore Nexus Studio</strong>
+  </a>
 </p>
-```
 
-------------------------------------------------------------------------
+---
 
 ## What You'll Find Here
 
-This repository is the home for free trading tools developed by **Nexus
-Studio**.
+This repository is home to free trading tools developed by **Nexus Studio**.
 
-The collection is designed to grow over time. Tools may cover areas such
-as:
+The collection will continue to grow, covering different areas of trading:
 
--   **Risk Management** --- understand position risk, drawdowns, and
-    capital exposure.
--   **Trading Analysis** --- evaluate trade statistics and strategy
-    assumptions.
--   **Performance & Journaling** --- review trading activity and
-    identify patterns.
--   **Planning & Calculators** --- explore trading scenarios before
-    putting capital at risk.
+- **Risk Management** — understand position risk, drawdowns, and capital exposure.
+- **Trading Analysis** — evaluate trade statistics and strategy assumptions.
+- **Performance Analysis** — explore trading results and identify patterns.
+- **Trading Calculators** — calculate, compare, and test different trading scenarios.
+- **Trader Productivity** — practical utilities to make trading workflows easier.
 
-New tools and improvements will be added as the collection develops.
-Check this repository for the tools currently available.
+New tools, features, and improvements will be added over time.
 
 ## Available Tools
 
 ### Risk & Drawdown Simulator
 
-A browser-based simulator that runs multiple hypothetical trading
-scenarios using configurable assumptions such as starting capital, win
-rate, risk-to-reward ratio, position risk, trading costs, and trade
-count.
+A browser-based simulator that helps traders explore different trading scenarios and understand how risk parameters can affect potential account performance.
 
-It helps explore how different assumptions can affect potential account
-outcomes and drawdowns.
+**Features:**
+- Percentage-based compounding risk.
+- Fixed-dollar risk per trade.
+- Configurable win rate and risk-to-reward ratio.
+- Trading fees and slippage.
+- Static and trailing drawdown analysis.
+- Risk of Ruin estimation.
+- Median and percentile outcome analysis.
+- Reproducible simulations using custom seeds.
+- Interactive equity curves.
+- PNG chart export.
 
-**Highlights** - Compounding percentage risk and fixed-dollar risk
-modes. - Configurable win rate and risk-to-reward ratio. - Fees and
-slippage assumptions. - Static and trailing drawdown-limit scenarios. -
-Median and percentile outcome analysis. - Seeded runs for reproducible
-simulations. - Equity curve visualization and PNG export.
+More free trading tools will be added to this collection.
 
-> This simulator is an analytical tool, not a prediction of market
-> performance. Its results depend on the assumptions entered and the
-> limitations of its statistical model.
+## Getting Started
 
-## Using the Tools
+All standalone browser-based tools can be used without installation.
 
-Tools in this collection are designed to be straightforward to use.
+1. Open the tool you want to use.
+2. Enter your trading parameters.
+3. Run the calculation or simulation.
+4. Review the results and explore different scenarios.
 
-Depending on the tool: 1. Open its HTML file in a modern web browser, or
-use its published web version. 2. Enter your own parameters. 3. Run the
-calculation or analysis. 4. Review the results and consider the
-assumptions behind them.
-
-No installation or build process is required for standalone HTML tools.
+Depending on the tool, you can run it directly in your browser or access its published web version.
 
 ## Technology
 
-Tools in this repository may use lightweight web technologies such as: -
-HTML - CSS - Vanilla JavaScript - Chart.js
+Tools in this repository are built using lightweight technologies, including:
 
-Each tool is designed to run in the browser wherever practical. Check
-the individual tool's source and documentation for its dependencies and
-requirements.
+- HTML5
+- CSS3
+- JavaScript
+- Chart.js
 
-## Important Notes
+The focus is on simple, efficient, browser-based applications without unnecessary infrastructure.
+
+## Important Disclaimer
 
 These tools are provided for educational and analytical purposes only.
 
-They do not provide financial advice, trading signals, or guarantees of
-results. Simulations and calculations are only as reliable as their
-inputs, assumptions, and underlying methodology.
+They do not provide financial advice, trading signals, or guarantees of future performance.
 
-Trading involves risk, including the possible loss of capital. Always
-verify calculations and understand a tool's limitations before relying
-on its output.
+Calculations and simulations depend on user-provided inputs and underlying mathematical assumptions. Always understand their limitations before relying on the results.
+
+Trading involves risk, including the possible loss of capital.
 
 ## Feedback & Contributions
 
-Found a bug or have an idea for a useful trading tool?
+Have an idea for a useful trading tool? Found a bug?
 
--   Open an issue to report a problem or suggest an improvement.
--   Pull requests are welcome.
+Contributions, suggestions, and feedback are welcome.
 
-Please include clear steps to reproduce bugs and, where possible,
-example inputs and expected results.
+- Open an issue to report bugs or suggest improvements.
+- Submit a pull request if you want to contribute.
+
+Clear bug reports with example inputs and reproduction steps are especially helpful.
 
 ## About Nexus Studio
 
-**Nexus Studio** builds practical software for trading, automation, and
-productivity.
+**Nexus Studio** builds practical software for trading, automation, and productivity.
 
-We focus on useful tools that solve real problems and keep the
-experience simple.
+We focus on creating useful tools that solve real problems and make complex tasks easier.
 
--   **Website:** [Nexus Studio](https://nexus-studio-1ld.pages.dev/)
--   **X:** [@Nexusstudioxc](https://x.com/Nexusstudioxc)
--   **Support:** [@Nexushqh](https://t.me/Nexushqh)
+- **Website:** [Nexus Studio](https://nexus-studio-1ld.pages.dev/)
+- **X:** [@Nexusstudioxc](https://x.com/Nexusstudioxc)
+- **Support:** [@Nexushqh](https://t.me/Nexushqh)
 
-------------------------------------------------------------------------
+---
 
-```{=html}
 <p align="center">
-```
-`<strong>`{=html}Built by Nexus Studio.`</strong>`{=html} `<br>`{=html}
-`<sub>`{=html}Useful tools. Clear insights. Better
-decisions.`</sub>`{=html}
-```{=html}
+  <strong>Built by Nexus Studio.</strong>
+  <br>
+  <sub>Useful tools. Clear insights. Better decisions.</sub>
 </p>
-```
