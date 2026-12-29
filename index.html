@@ -323,6 +323,18 @@
       cursor: default;
     }
 
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .form-actions .link {
+      margin: 0;
+    }
+
     .kpis {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -425,6 +437,98 @@
       margin-left: 4px;
       vertical-align: middle;
       user-select: none;
+    }
+
+    .notes-card {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--input);
+    }
+
+    .note-item {
+      display: grid;
+      gap: 3px;
+      line-height: 1.5;
+    }
+
+    .note-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: .01em;
+    }
+
+    .note-body {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .note-body strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .info-section {
+      grid-column: 1 / -1;
+    }
+
+    .info-details summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .info-details summary::after {
+      content: "+";
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 400;
+    }
+
+    .info-details[open] summary::after {
+      content: "\2212";
+    }
+
+    .info-body {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .info-body p {
+      margin: 0 0 10px;
+    }
+
+    .info-body ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .info-body li {
+      margin: 0;
+    }
+
+    .info-body strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
     @media (max-width: 1050px) {
@@ -557,7 +661,10 @@
         <div class="error" id="err-seed"></div>
       </div>
       <button class="btn primary" id="runBtn" type="submit">Run Simulation</button>
-      <button class="link" id="resetBtn" type="button">Reset / Clear All Inputs</button>
+      <div class="form-actions">
+        <button class="link" id="resetBtn" type="button">Reset / Clear All Inputs</button>
+        <button class="link" id="exampleBtn" type="button">Load example</button>
+      </div>
     </form>
 
     <section aria-label="Results">
@@ -566,48 +673,48 @@
         <div class="card kpi">
           <span class="label">Expectancy per Trade
             <span class="tip"
-              title="Gross expectancy = winRate × R:R − (1 − winRate), before costs. Net expectancy subtracts the fee/slippage expressed in R. Currency figures are per trade at the starting risk size.">?</span>
+              title="Gross expectancy = winRate × R:R - (1 - winRate), before costs. Net expectancy subtracts fee/slippage in R. Currency is per trade at the starting risk size.">?</span>
           </span>
-          <div class="value" id="kExp">–</div>
+          <div class="value" id="kExp">-</div>
           <div class="sub" id="kExpSub">Gross and net, in R per trade</div>
         </div>
         <div class="card kpi">
           <span class="label">Median Final Balance</span>
-          <div class="value" id="kMedian">–</div>
+          <div class="value" id="kMedian">-</div>
           <div class="sub" id="kMedianSub">Change vs. starting capital</div>
         </div>
         <div class="card kpi">
           <span class="label">5th / 95th Percentile Balance</span>
-          <div class="value"><span class="bad" id="kP5">–</span> / <span class="good" id="kP95">–</span></div>
+          <div class="value"><span class="bad" id="kP5">-</span> / <span class="good" id="kP95">-</span></div>
           <div class="sub">90% of runs finished between these</div>
         </div>
         <div class="card kpi">
           <span class="label">Avg / Worst Max Drawdown</span>
-          <div class="value"><span id="kAvgDD">–</span> / <span class="bad" id="kWorstDD">–</span></div>
+          <div class="value"><span id="kAvgDD">-</span> / <span class="bad" id="kWorstDD">-</span></div>
           <div class="sub">Peak-to-trough, across all runs</div>
         </div>
         <div class="card kpi">
           <span class="label">Risk of Ruin
             <span class="tip"
-              title="Probability that a simulated account ever touches 50% or less of its STARTING capital (the ruin level is fixed at 50% of the starting balance and does not trail). It is measured independently of the prop-firm drawdown limit.">?</span>
+              title="Probability that a simulated account ever touches 50% or less of its starting capital. The ruin level is fixed at 50% of starting capital and does not trail. It is counted separately from the prop-firm drawdown limit.">?</span>
           </span>
-          <div class="value" id="kRuin">–</div>
+          <div class="value" id="kRuin">-</div>
           <div class="sub">Balance ≤ 50% of starting capital</div>
         </div>
         <div class="card kpi">
           <span class="label">Prop-Firm Breach
             <span class="tip"
-              title="Probability that a simulated account ever touches the drawdown floor defined by the selected method. Static: floor = starting capital − limit. Trailing: floor = highest balance reached − limit (limit expressed as a % of starting capital). Independent of Risk of Ruin.">?</span>
+              title="Probability that a simulated account ever touches the drawdown floor for the selected method. Static floor = starting capital minus limit. Trailing floor = highest balance reached minus limit. Limit is a % of starting capital. Counted separately from Risk of Ruin.">?</span>
           </span>
-          <div class="value" id="kBreach">–</div>
+          <div class="value" id="kBreach">-</div>
           <div class="sub" id="kBreachSub">Depends on the drawdown method</div>
         </div>
         <div class="card kpi">
           <span class="label">95th Percentile Max Losing Streak
             <span class="tip"
-              title="For every run we record its longest consecutive losing streak, then take the 95th percentile of those per-run maxima across all runs. This is not the average streak and not the single worst streak.">?</span>
+              title="For each run we record its longest losing streak, then take the 95th percentile of those per-run maxes across all runs. This is not the average streak and not the single worst streak.">?</span>
           </span>
-          <div class="value" id="kStreak">–</div>
+          <div class="value" id="kStreak">-</div>
           <div class="sub" id="kStreakSub">Across all runs</div>
         </div>
       </div>
@@ -618,14 +725,46 @@
           <button class="btn secondary" id="saveBtn" type="button" disabled>Save Chart as PNG</button>
         </div>
         <div class="chart-box"><canvas id="chart" aria-label="Simulated equity curves" role="img"></canvas></div>
-        <p class="note">Median and percentile lines are computed trade by trade across all runs, so they are not any
-          single run. Up to 30 random runs are drawn faintly.</p>
-        <p class="note"><strong>Risk of Ruin</strong> = probability of touching 50% or less of starting capital.
-          <strong>Prop-Firm Breach</strong> = probability of touching the drawdown floor of the selected method. Both
-          are computed independently, run by run.</p>
-        <p class="note">Model assumes independent trades with a fixed win rate and R:R. Real markets have streaks, gaps
-          and changing conditions. Educational tool, not financial advice.</p>
+        <div class="notes-card">
+          <div class="note-item">
+            <div class="note-title">How the curves are drawn</div>
+            <div class="note-body">Median and percentile lines are built trade by trade from all runs. They are not one
+              specific run. Up to 30 random runs are drawn faintly.</div>
+          </div>
+          <div class="note-item">
+            <div class="note-title">Ruin vs. Prop-Firm Breach</div>
+            <div class="note-body"><strong>Risk of Ruin</strong> is the chance of touching 50% or less of starting
+              capital. <strong>Prop-Firm Breach</strong> is the chance of touching the drawdown floor for the selected
+              method. Each one is counted separately per run.</div>
+          </div>
+          <div class="note-item">
+            <div class="note-title">Model Assumptions &amp; Disclaimer</div>
+            <div class="note-body">Trades are independent, with a fixed win rate and R:R. Real markets have streaks,
+              gaps and changing conditions. Educational tool, not financial advice.</div>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <section class="card info-section" aria-labelledby="infoTitle">
+      <details class="info-details" open>
+        <summary id="infoTitle">What is this &amp; How does it work?</summary>
+        <div class="info-body">
+          <p>Monte Carlo runs hundreds or thousands of randomized trade sequences using your win rate, R:R, risk per
+            trade, and fees. You get a range of outcomes, not one fixed sequence: how deep drawdowns can get and how
+            long losing streaks can run.</p>
+          <ul>
+            <li><strong>Expectancy:</strong> average result per trade. If net expectancy is negative, the strategy loses
+              money over time even when some runs look good.</li>
+            <li><strong>Median vs. 5th / 95th percentiles:</strong> median is the typical outcome. The 5th and 95th
+              percentiles show the bad and good tails. 90% of runs finish between them.</li>
+            <li><strong>Risk of Ruin / Prop-Firm Breach:</strong> chance of losing half your starting capital, and
+              chance of hitting your drawdown limit. Keep both low before risking real money.</li>
+            <li><strong>Losing Streak:</strong> the 95th percentile max losing streak shows how many losses in a row to
+              expect in a bad run. Use it to size positions and set expectations.</li>
+          </ul>
+        </div>
+      </details>
     </section>
   </main>
 
@@ -670,9 +809,12 @@
      * Fixed: the fee is a constant dollar amount, feePct * starting capital.
      */
     function feeInR(p) {
-      return p.mode === "compound"
-        ? p.feePct / p.riskPct
-        : (p.feePct * p.capital) / p.riskDollar;
+      if (p.mode === "compound") {
+        if (!(p.riskPct > 0)) return 0;
+        return p.feePct / p.riskPct;
+      }
+      if (!(p.riskDollar > 0)) return 0;
+      return (p.feePct * p.capital) / p.riskDollar;
     }
 
     /** One trade. Returns the new balance, never below 0 and never above the ceiling. */
@@ -845,6 +987,19 @@
     };
     const MAX_WORK = 50000000;   // trades * runs ceiling
 
+    /* Sample setup for the Load example button. Does not auto-run. */
+    const SAMPLE = {
+      capital: "10000",
+      winRate: "45",
+      rr: "2.0",
+      riskPct: "1.0",
+      riskDollar: "100",
+      fee: "0.05",
+      trades: "100",
+      runs: "1000",
+      ddLimit: "10"
+    };
+
     const $ = id => document.getElementById(id);
     let mode = "compound";
     let ddMode = "static";
@@ -953,8 +1108,8 @@
       document.querySelectorAll("[data-ddmode]").forEach(b =>
         b.setAttribute("aria-pressed", String(b.dataset.ddmode === ddMode)));
       $("ddHint").textContent = ddMode === "static"
-        ? "Static: floor = starting capital − limit. A breach occurs if the balance ever touches it."
-        : "Trailing: floor = highest balance reached − limit (limit is a % of starting capital). It only rises.";
+        ? "Static: floor = starting capital minus limit. A breach happens if balance ever touches it."
+        : "Trailing: floor = highest balance reached minus limit (limit is a % of starting capital). It only rises.";
     }
 
     /* ---------- Formatting ---------- */
@@ -992,18 +1147,18 @@
 
     /* ---------- Results ---------- */
     function resetKpis() {
-      setText("kExp", "–", "value");
+      setText("kExp", "-", "value");
       setText("kExpSub", "Gross and net, in R per trade");
-      setText("kMedian", "–", "value");
+      setText("kMedian", "-", "value");
       setText("kMedianSub", "Change vs. starting capital");
-      setText("kP5", "–");
-      setText("kP95", "–");
-      setText("kAvgDD", "–");
-      setText("kWorstDD", "–", "bad");
-      setText("kRuin", "–", "value");
-      setText("kBreach", "–", "value");
+      setText("kP5", "-");
+      setText("kP95", "-");
+      setText("kAvgDD", "-");
+      setText("kWorstDD", "-", "bad");
+      setText("kRuin", "-", "value");
+      setText("kBreach", "-", "value");
       setText("kBreachSub", "Depends on the drawdown method");
-      setText("kStreak", "–", "value");
+      setText("kStreak", "-", "value");
       setText("kStreakSub", "Across all runs");
     }
 
@@ -1015,8 +1170,8 @@
       setText("kExp", (netR >= 0 ? "+" : "") + netR.toFixed(2) + "R net",
         "value " + (netR > 0 ? "good" : netR < 0 ? "bad" : ""));
       const expParts = ["Gross " + signedR(grossR)];
-      if (p.feePct > 0) expParts.push("costs " + (grossR - netR).toFixed(2) + "R");
-      expParts.push("≈ " + moneyFine(netR * riskAtStart) + " / trade at start");
+      if (p.feePct > 0) expParts.push("fees " + (grossR - netR).toFixed(2) + "R");
+      expParts.push("≈ " + moneyFine(netR * riskAtStart) + " per trade at start");
       setText("kExpSub", expParts.join(" · "));
 
       const change = r.median / p.capital - 1;
@@ -1031,15 +1186,19 @@
       /* Risk of Ruin: fixed 50% of starting capital, computed independently of the DD rule */
       setText("kRuin", pct(r.ruinProb), "value " + riskClass(r.ruinProb));
 
-      /* Prop-firm breach: primary value follows the selected method, both are reported */
+      /* Prop-firm breach: main value follows the selected method; subtext shows active floor plus other method rate */
       const ddAmount = p.capital * p.ddLimit;
       const staticFloor = p.capital - ddAmount;
       const primaryBreach = p.ddMode === "static" ? r.staticBreachProb : r.trailingBreachProb;
       setText("kBreach", pct(primaryBreach), "value " + riskClass(primaryBreach));
-      setText("kBreachSub",
-        "Static floor " + money(staticFloor) + ": " + pct(r.staticBreachProb) +
-        " · Trailing (peak − " + money(ddAmount) + "): " + pct(r.trailingBreachProb) +
-        (r.zeroProb > 0 ? " · Hit $0: " + pct(r.zeroProb) : ""));
+      const zeroText = r.zeroProb > 0 ? " Hit $0: " + pct(r.zeroProb) + "." : "";
+      let breachSub;
+      if (p.ddMode === "static") {
+        breachSub = "Static floor: " + money(staticFloor) + ". Trailing breach: " + pct(r.trailingBreachProb) + "." + zeroText;
+      } else {
+        breachSub = "Trailing floor: peak balance minus " + money(ddAmount) + ". Static breach: " + pct(r.staticBreachProb) + "." + zeroText;
+      }
+      setText("kBreachSub", breachSub);
 
       /* 95th percentile of the per-run maximum losing streak */
       setText("kStreak", r.streak95 + " losses", "value");
@@ -1190,6 +1349,22 @@
       setStatus("Enter your parameters, then run the simulation.");
     }
 
+    /** Fills a standard sample setup. Does not auto-run. */
+    function loadExample() {
+      FIELDS.forEach(id => { $(id).value = SAMPLE[id] || ""; });
+      $("seed").value = "";
+      $("showLimit").checked = true;
+      setMode("compound");
+      setDdMode("static");
+      clearErrors();
+      attempted = false;
+      lastRun = null;
+      if (chart) { chart.destroy(); chart = null; }
+      $("saveBtn").disabled = true;
+      resetKpis();
+      setStatus("Example loaded. Run the simulation when ready.");
+    }
+
     function run() {
       attempted = true;
       const params = validateAll();
@@ -1245,6 +1420,7 @@
         if (lastRun) setStatus("Inputs changed. Run the simulation to update the results.", true);
       }));
     $("resetBtn").addEventListener("click", clearAll);
+    $("exampleBtn").addEventListener("click", loadExample);
     $("saveBtn").addEventListener("click", saveChartPng);
 
     $("theme").value = document.documentElement.dataset.theme || "dark";
