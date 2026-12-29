@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="Monte Carlo risk and drawdown simulator for traders. Runs entirely in your browser.">
+  <title>Monte Carlo Risk &amp; Drawdown Simulator · Nexus Studio</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("nexus-mc-theme");
+      if (["dark", "light", "glass-light", "glass-dark"].includes(saved)) document.documentElement.dataset.theme = saved;
+    } catch (e) { /* storage blocked */ }
+  </script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #111827;
+      --line: #1f2937;
+      --input: #0b1220;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --emerald: #10b981;
+      --cyan: #22d3ee;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --on-accent: #04130d;
+      --chart-text: #f9fafb;
+      --chart-tick: #9ca3af;
+      --chart-grid: #1f2937;
+      --chart-median: #22d3ee;
+      --chart-p95: rgba(52, 211, 153, .8);
+      --chart-p5: rgba(248, 113, 113, .8);
+      --chart-limit: #ef4444;
+      --chart-sample: rgba(148, 163, 184, .16);
+      --export-bg: #111827;
+      --watermark: rgba(156, 163, 175, .6);
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"],
+    :root[data-theme="glass-light"] {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --line: #cbd5e1;
+      --input: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --emerald: #047857;
+      --cyan: #0e7490;
+      --red: #b91c1c;
+      --amber: #a14a07;
+      --on-accent: #ffffff;
+      --chart-text: #0f172a;
+      --chart-tick: #475569;
+      --chart-grid: #e2e8f0;
+      --chart-median: #0e7490;
+      --chart-p95: #059669;
+      --chart-p5: #dc2626;
+      --chart-limit: #b91c1c;
+      --chart-sample: rgba(71, 85, 105, .22);
+      --export-bg: #ffffff;
+      --watermark: rgba(71, 85, 105, .7);
+      color-scheme: light;
+    }
+
+    :root[data-theme="glass-light"] {
+      --card: rgba(255, 255, 255, .55);
+      --line: rgba(100, 116, 139, .28);
+      --input: rgba(255, 255, 255, .65);
+      --muted: #3f4b5f;
+      --chart-tick: #3f4b5f;
+      --chart-grid: rgba(100, 116, 139, .18);
+      --export-bg: #f4f7fc;
+      --mesh: radial-gradient(at 12% 8%, #a5f3fc 0, transparent 45%), radial-gradient(at 88% 18%, #ddd6fe 0, transparent 45%),
+        radial-gradient(at 50% 95%, #a7f3d0 0, transparent 50%), linear-gradient(#eef2ff, #f0fdfa);
+    }
+
+    :root[data-theme="glass-dark"] {
+      --bg: #090d18;
+      --card: rgba(17, 24, 39, .5);
+      --line: rgba(255, 255, 255, .12);
+      --input: rgba(3, 7, 18, .45);
+      --muted: #b6bfcc;
+      --chart-tick: #b6bfcc;
+      --chart-grid: rgba(255, 255, 255, .09);
+      --export-bg: #111827;
+      --mesh: radial-gradient(at 12% 8%, #0e4f63 0, transparent 45%), radial-gradient(at 88% 18%, #312e6b 0, transparent 45%),
+        radial-gradient(at 50% 95%, #064e3b 0, transparent 50%), linear-gradient(#090d18, #0b1020);
+    }
+
+    :root[data-theme^="glass"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--mesh);
+    }
+
+    :root[data-theme^="glass"] .card {
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 32px rgba(2, 6, 23, .12);
+    }
+
+    select option {
+      background: var(--export-bg);
+      color: var(--text);
+    }
+
+    .theme-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-picker label {
+      margin: 0;
+    }
+
+    .theme-picker select {
+      width: auto;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    header,
+    main,
+    footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header {
+      padding-top: 24px;
+      padding-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -.01em;
+    }
+
+    h1 span {
+      color: var(--cyan);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label,
+    .label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input[type=number],
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--input);
+      color: var(--text);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
+    }
+
+    input[aria-invalid=true] {
+      border-color: var(--red);
+    }
+
+    .error {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .error:empty {
+      display: none;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .segmented button {
+      padding: 9px 4px;
+      border: 0;
+      background: var(--input);
+      color: var(--muted);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .segmented button[aria-pressed=true] {
+      background: var(--emerald);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .check {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .check input {
+      accent-color: var(--emerald);
+      margin: 0;
+    }
+
+    .btn {
+      border-radius: 7px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary {
+      width: 100%;
+      padding: 11px;
+      border: 0;
+      background: var(--emerald);
+      color: var(--on-accent);
+    }
+
+    .primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .primary:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .link {
+      display: block;
+      margin: 10px auto 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .secondary {
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      background: var(--input);
+      color: var(--text);
+    }
+
+    .secondary:hover {
+      border-color: var(--cyan);
+    }
+
+    .secondary:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .kpi .value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .kpi .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .good {
+      color: var(--emerald);
+    }
+
+    .bad {
+      color: var(--red);
+    }
+
+    .warn {
+      color: var(--amber);
+    }
+
+    .status {
+      min-height: 20px;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status.stale {
+      color: var(--amber);
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .chart-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 460px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 10px 0 0;
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      justify-content: center;
+      padding-top: 28px;
+      padding-bottom: 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    footer a {
+      color: var(--muted);
+    }
+
+    footer a:hover {
+      color: var(--cyan);
+    }
+
+    .tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1;
+      cursor: help;
+      margin-left: 4px;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    @media (max-width: 1050px) {
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .chart-box {
+        height: 340px;
+      }
+
+      input[type=number],
+      select {
+        font-size: 16px;
+      }
+
+      /* prevents iOS focus zoom */
+    }
+
+    @media (max-width: 440px) {
+      .kpis {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <h1>Monte Carlo <span>Risk &amp; Drawdown</span> Simulator</h1>
+      <p>Nexus Studio · Stress-test a trading edge. Everything runs in your browser.</p>
+    </div>
+    <div class="theme-picker">
+      <label for="theme">Theme</label>
+      <select id="theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="glass-light">Glass Light</option>
+        <option value="glass-dark">Glass Dark</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <form id="form" class="card" novalidate>
+      <div class="field">
+        <label for="capital">Starting Capital ($)</label>
+        <input id="capital" type="number" step="any" min="0" inputmode="decimal" autocomplete="off"
+          placeholder="e.g. 10000">
+        <div class="error" id="err-capital"></div>
+      </div>
+      <div class="field">
+        <label for="winRate">Win Rate (%)</label>
+        <input id="winRate" type="number" step="any" min="0" max="100" inputmode="decimal" autocomplete="off"
+          placeholder="e.g. 45">
+        <div class="hint">0 = every trade loses, 100 = every trade wins</div>
+        <div class="error" id="err-winRate"></div>
+      </div>
+      <div class="field">
+        <label for="rr">Risk-to-Reward Ratio (R:R)</label>
+        <input id="rr" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.0">
+        <div class="hint">2.0 means you risk 1 to make 2</div>
+        <div class="error" id="err-rr"></div>
+      </div>
+      <div class="field">
+        <span class="label">Risk Mode</span>
+        <div class="segmented" role="group" aria-label="Risk mode">
+          <button type="button" data-mode="compound">Compounding (%)</button>
+          <button type="button" data-mode="fixed">Fixed Dollar ($)</button>
+        </div>
+      </div>
+      <div class="field" id="field-riskPct">
+        <label for="riskPct">Risk per Trade (% of balance)</label>
+        <input id="riskPct" type="number" step="any" min="0" inputmode="decimal" autocomplete="off"
+          placeholder="e.g. 1.0">
+        <div class="error" id="err-riskPct"></div>
+      </div>
+      <div class="field" id="field-riskDollar">
+        <label for="riskDollar">Risk per Trade ($)</label>
+        <input id="riskDollar" type="number" step="any" min="0" inputmode="decimal" autocomplete="off"
+          placeholder="e.g. 100">
+        <div class="error" id="err-riskDollar"></div>
+      </div>
+      <div class="field">
+        <label for="fee">Avg Fee / Slippage per Trade (%)</label>
+        <input id="fee" type="number" step="any" min="0" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.05">
+        <div class="hint" id="feeHint"></div>
+        <div class="error" id="err-fee"></div>
+      </div>
+      <div class="field">
+        <label for="trades">Number of Trades per Simulation</label>
+        <input id="trades" type="number" step="1" min="1" inputmode="numeric" autocomplete="off" placeholder="e.g. 100">
+        <div class="error" id="err-trades"></div>
+      </div>
+      <div class="field">
+        <label for="runs">Number of Simulations (Runs)</label>
+        <input id="runs" type="number" step="1" min="10" inputmode="numeric" autocomplete="off" placeholder="e.g. 1000">
+        <div class="error" id="err-runs"></div>
+      </div>
+      <div class="field">
+        <label for="ddLimit">Prop-Firm Max Drawdown Limit (%)</label>
+        <input id="ddLimit" type="number" step="any" min="0" inputmode="decimal" autocomplete="off"
+          placeholder="e.g. 10">
+        <div class="error" id="err-ddLimit"></div>
+      </div>
+      <div class="field">
+        <span class="label">Drawdown Method</span>
+        <div class="segmented" role="group" aria-label="Drawdown method">
+          <button type="button" data-ddmode="static">Static</button>
+          <button type="button" data-ddmode="trailing">Trailing</button>
+        </div>
+        <div class="hint" id="ddHint"></div>
+      </div>
+      <div class="field">
+        <label class="check"><input id="showLimit" type="checkbox" checked> Show drawdown floor on chart</label>
+      </div>
+      <div class="field">
+        <label for="seed">Seed (optional)</label>
+        <input id="seed" type="number" step="1" min="0" max="4294967295" inputmode="numeric" autocomplete="off"
+          placeholder="Leave blank for a random run">
+        <div class="hint">Same seed + same inputs = identical results.</div>
+        <div class="error" id="err-seed"></div>
+      </div>
+      <button class="btn primary" id="runBtn" type="submit">Run Simulation</button>
+      <button class="link" id="resetBtn" type="button">Reset / Clear All Inputs</button>
+    </form>
+
+    <section aria-label="Results">
+      <p class="status" id="status" role="status"></p>
+      <div class="kpis">
+        <div class="card kpi">
+          <span class="label">Expectancy per Trade
+            <span class="tip"
+              title="Gross expectancy = winRate × R:R − (1 − winRate), before costs. Net expectancy subtracts the fee/slippage expressed in R. Currency figures are per trade at the starting risk size.">?</span>
+          </span>
+          <div class="value" id="kExp">–</div>
+          <div class="sub" id="kExpSub">Gross and net, in R per trade</div>
+        </div>
+        <div class="card kpi">
+          <span class="label">Median Final Balance</span>
+          <div class="value" id="kMedian">–</div>
+          <div class="sub" id="kMedianSub">Change vs. starting capital</div>
+        </div>
+        <div class="card kpi">
+          <span class="label">5th / 95th Percentile Balance</span>
+          <div class="value"><span class="bad" id="kP5">–</span> / <span class="good" id="kP95">–</span></div>
+          <div class="sub">90% of runs finished between these</div>
+        </div>
+        <div class="card kpi">
+          <span class="label">Avg / Worst Max Drawdown</span>
+          <div class="value"><span id="kAvgDD">–</span> / <span class="bad" id="kWorstDD">–</span></div>
+          <div class="sub">Peak-to-trough, across all runs</div>
+        </div>
+        <div class="card kpi">
+          <span class="label">Risk of Ruin
+            <span class="tip"
+              title="Probability that a simulated account ever touches 50% or less of its STARTING capital (the ruin level is fixed at 50% of the starting balance and does not trail). It is measured independently of the prop-firm drawdown limit.">?</span>
+          </span>
+          <div class="value" id="kRuin">–</div>
+          <div class="sub">Balance ≤ 50% of starting capital</div>
+        </div>
+        <div class="card kpi">
+          <span class="label">Prop-Firm Breach
+            <span class="tip"
+              title="Probability that a simulated account ever touches the drawdown floor defined by the selected method. Static: floor = starting capital − limit. Trailing: floor = highest balance reached − limit (limit expressed as a % of starting capital). Independent of Risk of Ruin.">?</span>
+          </span>
+          <div class="value" id="kBreach">–</div>
+          <div class="sub" id="kBreachSub">Depends on the drawdown method</div>
+        </div>
+        <div class="card kpi">
+          <span class="label">95th Percentile Max Losing Streak
+            <span class="tip"
+              title="For every run we record its longest consecutive losing streak, then take the 95th percentile of those per-run maxima across all runs. This is not the average streak and not the single worst streak.">?</span>
+          </span>
+          <div class="value" id="kStreak">–</div>
+          <div class="sub" id="kStreakSub">Across all runs</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-head">
+          <h2>Equity Curves</h2>
+          <button class="btn secondary" id="saveBtn" type="button" disabled>Save Chart as PNG</button>
+        </div>
+        <div class="chart-box"><canvas id="chart" aria-label="Simulated equity curves" role="img"></canvas></div>
+        <p class="note">Median and percentile lines are computed trade by trade across all runs, so they are not any
+          single run. Up to 30 random runs are drawn faintly.</p>
+        <p class="note"><strong>Risk of Ruin</strong> = probability of touching 50% or less of starting capital.
+          <strong>Prop-Firm Breach</strong> = probability of touching the drawdown floor of the selected method. Both
+          are computed independently, run by run.</p>
+        <p class="note">Model assumes independent trades with a fixed win rate and R:R. Real markets have streaks, gaps
+          and changing conditions. Educational tool, not financial advice.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://nexus-studio-1ld.pages.dev" target="_blank" rel="noopener">Built by Nexus Studio</a>
+    <a href="https://github.com/nexusstudioxc/free-trading-tool" target="_blank" rel="noopener">GitHub Repo</a>
+    <span>Support: @Nexushqh</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- ===================== CALCULATION ENGINE (pure functions, no DOM) ===================== -->
+  <script id="engine">
+    "use strict";
+
+    const RUIN_FRACTION = 0.5;       // ruin: balance falls to <= 50% of starting capital (includes $0)
+    const SAMPLE_CURVES = 30;        // random equity curves drawn on the chart
+    const MAX_CHART_POINTS = 401;    // x positions plotted (metrics still use every trade)
+    const BALANCE_CEILING = 1e300;   // keeps extreme compounding from overflowing to Infinity
+    const EPSILON = 1e-9;            // tolerance so exact threshold hits are not lost to rounding
+
+    /** Deterministic RNG (mulberry32) returning floats in [0, 1) for a 32-bit unsigned seed. */
+    function seededRng(seed) {
+      let state = seed >>> 0;
+      return function () {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /** Expectancy in R before costs. winRate is a fraction (0.45), rr is the reward multiple. */
+    function expectancyR(winRate, rr) {
+      return winRate * rr - (1 - winRate);
+    }
+
+    /**
+     * Cost of one trade expressed in R (multiples of the amount risked).
+     * Compounding: fee and risk are both fractions of the current balance -> constant ratio.
+     * Fixed: the fee is a constant dollar amount, feePct * starting capital.
+     */
+    function feeInR(p) {
+      return p.mode === "compound"
+        ? p.feePct / p.riskPct
+        : (p.feePct * p.capital) / p.riskDollar;
+    }
+
+    /** One trade. Returns the new balance, never below 0 and never above the ceiling. */
+    function stepBalance(balance, isWin, p) {
+      let next;
+      if (p.mode === "compound") {
+        next = isWin
+          ? balance * (1 + p.riskPct * p.rr - p.feePct)
+          : balance * (1 - p.riskPct - p.feePct);
+      } else {
+        const feeDollar = p.feePct * p.capital;
+        next = isWin
+          ? balance + p.riskDollar * p.rr - feeDollar
+          : balance - p.riskDollar - feeDollar;
+      }
+      return Math.min(Math.max(next, 0), BALANCE_CEILING);
+    }
+
+    /** Evenly spaced trade numbers to plot, always including 0 and the last trade. */
+    function chartSteps(trades, maxPoints = MAX_CHART_POINTS) {
+      const count = Math.min(trades + 1, maxPoints);
+      return Array.from({ length: count }, (_, i) => Math.round((i * trades) / (count - 1)));
+    }
+
+    /**
+     * Simulates one equity path.
+     * onPoint(index, balance) is called at each trade number listed in `steps`.
+     *
+     * Drawdown methods (both are tracked, independently of each other and of ruin):
+     *   STATIC   floor = starting capital - (ddLimit * starting capital)      [constant]
+     *   TRAILING floor = highest balance reached - (ddLimit * starting capital) [only rises]
+     * Ruin: balance <= 50% of starting capital.
+     */
+    function simulateRun(p, steps, onPoint, rng = Math.random) {
+      const ddAmount = p.capital * p.ddLimit;
+      const staticFloor = p.capital - ddAmount;
+      const ruinLevel = p.capital * RUIN_FRACTION;
+
+      let balance = p.capital, peak = p.capital;
+      let maxDD = 0, streak = 0, longestStreak = 0;
+      let staticBreached = false, trailingBreached = false, ruined = false;
+      let next = 0;
+
+      if (steps[next] === 0) onPoint(next++, balance);
+
+      for (let t = 1; t <= p.trades; t++) {
+        if (balance > 0) {                    // a $0 account stops trading
+          const isWin = rng() < p.winRate;
+          balance = stepBalance(balance, isWin, p);
+
+          streak = isWin ? 0 : streak + 1;
+          if (streak > longestStreak) longestStreak = streak;
+
+          if (balance > peak) peak = balance;
+          const dd = peak > 0 ? (peak - balance) / peak : 0;
+          if (dd > maxDD) maxDD = dd;
+
+          if (balance <= staticFloor + EPSILON) staticBreached = true;
+          if (balance <= peak - ddAmount + EPSILON) trailingBreached = true;
+          if (balance <= ruinLevel + EPSILON) ruined = true;
+        }
+        if (t === steps[next]) onPoint(next++, balance);
+      }
+      return { finalBalance: balance, maxDD, longestStreak, staticBreached, trailingBreached, ruined };
+    }
+
+    /** Percentile (0..1) of an ascending array, with linear interpolation. */
+    function percentile(sorted, q) {
+      if (sorted.length === 0) return 0;
+      const pos = (sorted.length - 1) * q;
+      const lo = Math.floor(pos), hi = Math.ceil(pos);
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+    }
+
+    /** Picks `count` distinct run indices (partial Fisher-Yates shuffle). */
+    function sampleIndices(total, count, rng = Math.random) {
+      const pool = Array.from({ length: total }, (_, i) => i);
+      const n = Math.min(count, total);
+      for (let i = 0; i < n; i++) {
+        const j = i + Math.floor(rng() * (total - i));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, n);
+    }
+
+    /** Runs the full Monte Carlo. All percentages in `p` are fractions. */
+    function runMonteCarlo(p, rng = Math.random) {
+      const steps = chartSteps(p.trades);
+      const columns = steps.map(() => new Float64Array(p.runs));   // columns[step][run]
+      const finals = new Float64Array(p.runs);
+      const drawdowns = new Float64Array(p.runs);
+      const streaks = new Float64Array(p.runs);
+      let ruins = 0, staticBreaches = 0, trailingBreaches = 0, zeroed = 0;
+
+      for (let r = 0; r < p.runs; r++) {
+        const run = simulateRun(p, steps, (i, bal) => { columns[i][r] = bal; }, rng);
+        finals[r] = run.finalBalance;
+        drawdowns[r] = run.maxDD;
+        streaks[r] = run.longestStreak;
+        if (run.ruined) ruins++;
+        if (run.staticBreached) staticBreaches++;
+        if (run.trailingBreached) trailingBreaches++;
+        if (run.finalBalance === 0) zeroed++;
+      }
+
+      // Sample curves must be copied before the columns are sorted in place.
+      const samples = sampleIndices(p.runs, SAMPLE_CURVES, rng).map(r => columns.map(c => c[r]));
+
+      const p5Curve = [], medianCurve = [], p95Curve = [];
+      for (const column of columns) {
+        column.sort();
+        p5Curve.push(percentile(column, 0.05));
+        medianCurve.push(percentile(column, 0.5));
+        p95Curve.push(percentile(column, 0.95));
+      }
+
+      finals.sort();
+      drawdowns.sort();
+      streaks.sort();
+      let streakSum = 0;
+      for (let i = 0; i < p.runs; i++) streakSum += streaks[i];
+
+      let ddSum = 0;
+      for (let i = 0; i < p.runs; i++) ddSum += drawdowns[i];
+
+      const expectancy = expectancyR(p.winRate, p.rr);
+
+      // Nearest-rank 95th percentile of the per-run maximum losing streak (always a whole number).
+      const streakIndex = Math.min(p.runs - 1, Math.max(0, Math.ceil(0.95 * p.runs) - 1));
+
+      return {
+        steps, samples, p5Curve, medianCurve, p95Curve,
+        expectancy,
+        netExpectancy: expectancy - feeInR(p),
+        median: percentile(finals, 0.5),
+        p5: percentile(finals, 0.05),
+        p95: percentile(finals, 0.95),
+        avgDD: ddSum / p.runs,
+        worstDD: drawdowns[p.runs - 1],
+        ruinProb: ruins / p.runs,
+        staticBreachProb: staticBreaches / p.runs,
+        trailingBreachProb: trailingBreaches / p.runs,
+        zeroProb: zeroed / p.runs,
+        streak95: streaks[streakIndex],
+        worstStreak: streaks[p.runs - 1],
+        avgMaxStreak: streakSum / p.runs
+      };
+    }
+  </script>
+
+  <!-- ===================== UI ===================== -->
+  <script id="ui">
+    "use strict";
+
+    const THEME_KEY = "nexus-mc-theme";
+    const WATERMARK = "nexus-studio-1ld.pages.dev";
+
+    /* Every numerical input is EMPTY on first load. Nothing is restored from storage. */
+    const FIELDS = ["capital", "winRate", "rr", "riskPct", "riskDollar", "fee", "trades", "runs", "ddLimit"];
+    const RULES = {
+      capital: { min: 1, max: 1e12, msg: "Enter an amount from 1 to 1 trillion." },
+      winRate: { min: 0, max: 100, msg: "Enter a win rate from 0 to 100." },
+      rr: { min: 0.01, max: 100, msg: "Enter a ratio from 0.01 to 100." },
+      riskPct: { min: 0.01, max: 100, msg: "Enter a risk from 0.01% to 100%." },
+      riskDollar: { min: 0.01, max: 1e12, msg: "Enter a positive dollar amount." },
+      fee: { min: 0, max: 10, msg: "Enter a fee from 0 to 10." },
+      trades: { min: 1, max: 10000, msg: "Enter a whole number from 1 to 10,000.", integer: true },
+      runs: { min: 10, max: 10000, msg: "Enter a whole number from 10 to 10,000.", integer: true },
+      ddLimit: { min: 0.1, max: 100, msg: "Enter a limit from 0.1 to 100." }
+    };
+    const MAX_WORK = 50000000;   // trades * runs ceiling
+
+    const $ = id => document.getElementById(id);
+    let mode = "compound";
+    let ddMode = "static";
+    let chart = null;
+    let lastRun = null;   // { params, result }
+    let attempted = false;
+
+    /* ---------- Errors / validation ---------- */
+    function setError(id, msg) {
+      const el = $("err-" + id);
+      if (el) el.textContent = msg || "";
+      const input = $(id);
+      if (input) input.setAttribute("aria-invalid", String(Boolean(msg)));
+    }
+
+    function clearErrors() {
+      FIELDS.forEach(id => setError(id, ""));
+      setError("seed", "");
+    }
+
+    /** Pure-ish validation: returns { errors, num, seed, seedMsg }. Does NOT touch the DOM. */
+    function validate() {
+      const errors = {};
+      const num = {};
+      for (const id of FIELDS) {
+        const inactive = (id === "riskPct" && mode !== "compound") || (id === "riskDollar" && mode !== "fixed");
+        const rule = RULES[id];
+        const raw = $(id).value.trim();
+        const val = Number(raw);
+        num[id] = val;
+        if (inactive) continue;
+        if (raw === "") errors[id] = "Required.";
+        else if (!Number.isFinite(val)) errors[id] = rule.msg;
+        else if (val < rule.min || val > rule.max) errors[id] = rule.msg;
+        else if (rule.integer && !Number.isInteger(val)) errors[id] = rule.msg;
+      }
+
+      // Cross-field rules
+      if (!errors.capital && !errors.riskDollar && mode === "fixed" && num.riskDollar > num.capital) {
+        errors.riskDollar = "Risk cannot exceed starting capital.";
+      }
+      if (!errors.capital && !errors.fee && !errors.riskDollar && mode === "fixed") {
+        const feeDollar = (num.fee / 100) * num.capital;
+        if (num.riskDollar + feeDollar > num.capital) {
+          errors.fee = "Risk + fee exceeds starting capital.";
+        }
+      }
+      if (mode === "compound" && !errors.riskPct && !errors.fee) {
+        if (num.riskPct + num.fee >= 100) {
+          errors.riskPct = "Risk % + fee % must be below 100%.";
+        }
+      }
+      if (!errors.trades && !errors.runs && num.trades * num.runs > MAX_WORK) {
+        errors.trades = "Trades × runs is too large (max 50,000,000). Reduce either value.";
+      }
+
+      let seed = null, seedMsg = "";
+      const seedText = $("seed").value.trim();
+      if (seedText !== "") {
+        const s = Number(seedText);
+        if (!Number.isInteger(s) || s < 0 || s > 4294967295) {
+          seedMsg = "Enter a whole number from 0 to 4294967295, or leave blank.";
+        } else {
+          seed = s;
+        }
+      }
+
+      return { errors, num, seed, seedMsg };
+    }
+
+    /** Validates, paints every error, and returns engine params or null. */
+    function validateAll() {
+      const { errors, num, seed, seedMsg } = validate();
+      FIELDS.forEach(id => setError(id, errors[id] || ""));
+      setError("seed", seedMsg);
+      if (Object.keys(errors).length > 0 || seedMsg) return null;
+
+      return {
+        seed, mode, ddMode,
+        capital: num.capital,
+        winRate: num.winRate / 100,
+        rr: num.rr,
+        riskPct: num.riskPct / 100,
+        riskDollar: num.riskDollar,
+        feePct: num.fee / 100,
+        trades: num.trades,
+        runs: num.runs,
+        ddLimit: num.ddLimit / 100
+      };
+    }
+
+    /* ---------- Modes ---------- */
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll("[data-mode]").forEach(b =>
+        b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      $("field-riskPct").hidden = mode !== "compound";
+      $("field-riskDollar").hidden = mode !== "fixed";
+      $("feeHint").textContent = mode === "compound"
+        ? "Charged on the current balance. 0.05 = $5 per $10,000."
+        : "Fixed cost: this % of starting capital, every trade.";
+    }
+
+    function setDdMode(next) {
+      ddMode = next;
+      document.querySelectorAll("[data-ddmode]").forEach(b =>
+        b.setAttribute("aria-pressed", String(b.dataset.ddmode === ddMode)));
+      $("ddHint").textContent = ddMode === "static"
+        ? "Static: floor = starting capital − limit. A breach occurs if the balance ever touches it."
+        : "Trailing: floor = highest balance reached − limit (limit is a % of starting capital). It only rises.";
+    }
+
+    /* ---------- Formatting ---------- */
+    function money(v) {
+      const abs = Math.abs(v);
+      if (abs >= 1e15) return "$" + v.toExponential(2);
+      const compact = abs >= 1e7;
+      return new Intl.NumberFormat("en-US", {
+        style: "currency", currency: "USD",
+        notation: compact ? "compact" : "standard",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: compact ? 2 : 0
+      }).format(v);
+    }
+    function moneyFine(v) {
+      const abs = Math.abs(v);
+      if (abs >= 1e15) return "$" + v.toExponential(2);
+      const compact = abs >= 1e7;
+      return new Intl.NumberFormat("en-US", {
+        style: "currency", currency: "USD",
+        notation: compact ? "compact" : "standard",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(v);
+    }
+    const pct = v => (v * 100).toFixed(1) + "%";
+    const signedR = v => (v >= 0 ? "+" : "") + v.toFixed(2) + "R";
+    const riskClass = v => (v < 0.05 ? "good" : v < 0.25 ? "warn" : "bad");
+
+    function setText(id, text, className) {
+      const el = $(id);
+      el.textContent = text;
+      if (className !== undefined) el.className = className;
+    }
+
+    /* ---------- Results ---------- */
+    function resetKpis() {
+      setText("kExp", "–", "value");
+      setText("kExpSub", "Gross and net, in R per trade");
+      setText("kMedian", "–", "value");
+      setText("kMedianSub", "Change vs. starting capital");
+      setText("kP5", "–");
+      setText("kP95", "–");
+      setText("kAvgDD", "–");
+      setText("kWorstDD", "–", "bad");
+      setText("kRuin", "–", "value");
+      setText("kBreach", "–", "value");
+      setText("kBreachSub", "Depends on the drawdown method");
+      setText("kStreak", "–", "value");
+      setText("kStreakSub", "Across all runs");
+    }
+
+    function renderKpis(p, r) {
+      /* Expectancy: gross vs net, in R and in currency at the starting risk size */
+      const riskAtStart = p.mode === "compound" ? p.riskPct * p.capital : p.riskDollar;
+      const grossR = r.expectancy;
+      const netR = r.netExpectancy;
+      setText("kExp", (netR >= 0 ? "+" : "") + netR.toFixed(2) + "R net",
+        "value " + (netR > 0 ? "good" : netR < 0 ? "bad" : ""));
+      const expParts = ["Gross " + signedR(grossR)];
+      if (p.feePct > 0) expParts.push("costs " + (grossR - netR).toFixed(2) + "R");
+      expParts.push("≈ " + moneyFine(netR * riskAtStart) + " / trade at start");
+      setText("kExpSub", expParts.join(" · "));
+
+      const change = r.median / p.capital - 1;
+      setText("kMedian", money(r.median), "value " + (change >= 0 ? "good" : "bad"));
+      setText("kMedianSub", (change >= 0 ? "+" : "") + pct(change) + " vs. start");
+
+      setText("kP5", money(r.p5));
+      setText("kP95", money(r.p95));
+      setText("kAvgDD", pct(r.avgDD));
+      setText("kWorstDD", pct(r.worstDD), "bad");
+
+      /* Risk of Ruin: fixed 50% of starting capital, computed independently of the DD rule */
+      setText("kRuin", pct(r.ruinProb), "value " + riskClass(r.ruinProb));
+
+      /* Prop-firm breach: primary value follows the selected method, both are reported */
+      const ddAmount = p.capital * p.ddLimit;
+      const staticFloor = p.capital - ddAmount;
+      const primaryBreach = p.ddMode === "static" ? r.staticBreachProb : r.trailingBreachProb;
+      setText("kBreach", pct(primaryBreach), "value " + riskClass(primaryBreach));
+      setText("kBreachSub",
+        "Static floor " + money(staticFloor) + ": " + pct(r.staticBreachProb) +
+        " · Trailing (peak − " + money(ddAmount) + "): " + pct(r.trailingBreachProb) +
+        (r.zeroProb > 0 ? " · Hit $0: " + pct(r.zeroProb) : ""));
+
+      /* 95th percentile of the per-run maximum losing streak */
+      setText("kStreak", r.streak95 + " losses", "value");
+      setText("kStreakSub", "Mean of per-run max: " + r.avgMaxStreak.toFixed(1) + " · Worst observed: " + r.worstStreak);
+    }
+
+    /* ---------- Theme ---------- */
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* storage blocked */ }
+      renderChart();   // redraws the last results with the new colours
+    }
+
+    /* ---------- Chart ---------- */
+    function buildDatasets(p, r) {
+      const points = values => values.map((y, i) => ({ x: r.steps[i], y }));
+      const line = (label, data, color, width, extra = {}) => ({
+        label, data, borderColor: color, backgroundColor: color, borderWidth: width,
+        pointRadius: 0, pointHoverRadius: 0, tension: 0, ...extra
+      });
+      // Lower `order` is drawn on top.
+      const sets = [
+        line("Median", points(r.medianCurve), cssVar("--chart-median"), 3, { order: 1, tension: 0.12 }),
+        line("95th percentile", points(r.p95Curve), cssVar("--chart-p95"), 1.75, { order: 2, borderDash: [7, 5], tension: 0.12 }),
+        line("5th percentile", points(r.p5Curve), cssVar("--chart-p5"), 1.75, { order: 2, borderDash: [7, 5], tension: 0.12 })
+      ];
+
+      if ($("showLimit").checked) {
+        const ddAmount = p.capital * p.ddLimit;
+        if (p.ddMode === "static") {
+          const floor = p.capital - ddAmount;
+          sets.push(line("Static DD floor", [{ x: 0, y: floor }, { x: p.trades, y: floor }],
+            cssVar("--chart-limit"), 2, { order: 0, borderDash: [3, 4] }));
+        } else {
+          // Trailing floor along the median path (illustrative: the real floor is path-dependent).
+          let peak = p.capital;
+          const data = r.medianCurve.map((v, i) => {
+            if (v > peak) peak = v;
+            return { x: r.steps[i], y: peak - ddAmount };
+          });
+          sets.push(line("Trailing DD floor (median path)", data,
+            cssVar("--chart-limit"), 2, { order: 0, borderDash: [3, 4] }));
+        }
+      }
+
+      r.samples.forEach((curve, i) => {
+        sets.push(line(i === 0 ? "Sample runs" : "sample", points(curve), cssVar("--chart-sample"), 1, { order: 3 }));
+      });
+      return sets;
+    }
+
+    function renderChart() {
+      if (!lastRun || typeof Chart === "undefined") return;
+      const { params: p, result: r } = lastRun;
+      if (chart) chart.destroy();
+      chart = new Chart($("chart"), {
+        type: "line",
+        data: { datasets: buildDatasets(p, r) },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          parsing: false, normalized: true,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: {
+              type: "linear", min: 0, max: p.trades,
+              title: { display: true, text: "Trade number", color: cssVar("--chart-tick") },
+              ticks: { color: cssVar("--chart-tick"), precision: 0 },
+              grid: { color: cssVar("--chart-grid") }
+            },
+            y: {
+              title: { display: true, text: "Balance", color: cssVar("--chart-tick") },
+              ticks: { color: cssVar("--chart-tick"), callback: v => money(v) },
+              grid: { color: cssVar("--chart-grid") }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: {
+                color: cssVar("--chart-text"), boxWidth: 14, padding: 10,
+                filter: item => item.text !== "sample"
+              }
+            },
+            tooltip: {
+              filter: item => !/sample|floor/i.test(item.dataset.label),
+              callbacks: {
+                title: items => items.length ? "Trade " + items[0].parsed.x : "",
+                label: item => item.dataset.label + ": " + money(item.parsed.y)
+              }
+            }
+          }
+        }
+      });
+      $("saveBtn").disabled = false;
+    }
+
+    /** Exports the chart on a solid background, with the watermark in its own bottom strip. */
+    function saveChartPng() {
+      if (!chart) return;
+      const source = chart.canvas;
+      const scale = source.width / source.clientWidth || 1;   // high-DPI screens
+      const pad = 16 * scale, strip = 20 * scale;
+      const out = document.createElement("canvas");
+      out.width = source.width + pad * 2;
+      out.height = source.height + pad * 2 + strip;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = cssVar("--export-bg");
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(source, pad, pad);
+      ctx.fillStyle = cssVar("--watermark");
+      ctx.font = `${12 * scale}px system-ui, sans-serif`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(WATERMARK, out.width - pad, out.height - pad / 2);
+      out.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "monte-carlo-equity-curves.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    }
+
+    /* ---------- Actions ---------- */
+    function setStatus(text, stale = false) {
+      $("status").textContent = text;
+      $("status").classList.toggle("stale", stale);
+    }
+
+    /** Clears every numerical field, resets modes and results. No values are auto-filled. */
+    function clearAll() {
+      FIELDS.forEach(id => { $(id).value = ""; });
+      $("seed").value = "";
+      $("showLimit").checked = true;
+      setMode("compound");
+      setDdMode("static");
+      clearErrors();
+      attempted = false;
+      lastRun = null;
+      if (chart) { chart.destroy(); chart = null; }
+      $("saveBtn").disabled = true;
+      resetKpis();
+      setStatus("Enter your parameters, then run the simulation.");
+    }
+
+    function run() {
+      attempted = true;
+      const params = validateAll();
+      if (!params) {
+        setStatus("Fix the highlighted inputs to run the simulation.", true);
+        return;
+      }
+      $("runBtn").disabled = true;
+      setStatus("Simulating…");
+      setTimeout(() => {   // lets the browser paint the busy state first
+        try {
+          const started = performance.now();
+          const rng = params.seed === null ? Math.random : seededRng(params.seed);
+          const result = runMonteCarlo(params, rng);
+          lastRun = { params, result };
+          renderKpis(params, result);
+          renderChart();
+          const summary = `${params.runs.toLocaleString("en-US")} runs × ${params.trades.toLocaleString("en-US")} trades in ${Math.round(performance.now() - started)} ms`;
+          setStatus(typeof Chart === "undefined"
+            ? summary + ". Chart library did not load; check your connection and reload."
+            : summary, typeof Chart === "undefined");
+        } catch (error) {
+          console.error(error);
+          setStatus("Simulation failed: " + error.message, true);
+        } finally {
+          $("runBtn").disabled = false;
+        }
+      }, 20);
+    }
+
+    function onInput(e) {
+      const id = e.target.id;
+      if (id === "showLimit") return;
+      if (attempted) validateAll();
+      else if (id) setError(id, "");
+      if (lastRun) setStatus("Inputs changed. Run the simulation to update the results.", true);
+    }
+
+    $("form").addEventListener("submit", e => { e.preventDefault(); run(); });
+    $("form").addEventListener("input", onInput);
+    $("showLimit").addEventListener("change", () => { renderChart(); });
+    document.querySelectorAll("[data-mode]").forEach(button =>
+      button.addEventListener("click", () => {
+        if (button.dataset.mode === mode) return;
+        setMode(button.dataset.mode);
+        if (attempted) validateAll();
+        if (lastRun) setStatus("Inputs changed. Run the simulation to update the results.", true);
+      }));
+    document.querySelectorAll("[data-ddmode]").forEach(button =>
+      button.addEventListener("click", () => {
+        if (button.dataset.ddmode === ddMode) return;
+        setDdMode(button.dataset.ddmode);
+        if (lastRun) setStatus("Inputs changed. Run the simulation to update the results.", true);
+      }));
+    $("resetBtn").addEventListener("click", clearAll);
+    $("saveBtn").addEventListener("click", saveChartPng);
+
+    $("theme").value = document.documentElement.dataset.theme || "dark";
+    $("theme").addEventListener("change", e => setTheme(e.target.value));
+
+    /* ===================== SELF-TESTS ===================== */
+    /* Run with ?test in the URL, or call window.nexusTests() from the console. */
+    function runSelfTests() {
+      const out = [];
+      const check = (name, pass, detail) => out.push({ Test: name, Pass: pass ? "PASS" : "FAIL", Detail: detail || "" });
+      const seq = arr => { let i = 0; return () => arr[i++ % arr.length]; };
+
+      const base = {
+        seed: 12345, mode: "compound", ddMode: "static",
+        capital: 10000, winRate: 0.45, rr: 2,
+        riskPct: 0.01, riskDollar: 100, feePct: 0.0005,
+        trades: 200, runs: 400, ddLimit: 0.1
+      };
+
+      const fingerprint = r => [
+        r.median, r.p5, r.p95, r.avgDD, r.worstDD,
+        r.ruinProb, r.staticBreachProb, r.trailingBreachProb,
+        r.streak95, r.worstStreak, r.avgMaxStreak,
+        r.medianCurve[0], r.medianCurve[Math.floor(r.medianCurve.length / 2)],
+        r.medianCurve[r.medianCurve.length - 1],
+        r.samples[0] ? r.samples[0][r.samples[0].length - 1] : null
+      ].join("|");
+
+      // 1. Determinism
+      const a = runMonteCarlo(base, seededRng(base.seed));
+      const b = runMonteCarlo(base, seededRng(base.seed));
+      check("1. Same seed + same inputs = identical results", fingerprint(a) === fingerprint(b));
+
+      // 2. Different seeds
+      const c = runMonteCarlo(base, seededRng(987654321));
+      check("2. Different seeds = different results", fingerprint(a) !== fingerprint(c));
+
+      // 3. 0% win rate
+      const r0 = runMonteCarlo({ ...base, winRate: 0, feePct: 0 }, seededRng(11));
+      const expect0 = 10000 * Math.pow(1 - 0.01, 200);
+      check("3. 0% win rate = only losing trades",
+        Math.abs(r0.median - expect0) / expect0 < 1e-9 && r0.p5 === r0.p95 && r0.streak95 === 200 && r0.ruinProb === 1,
+        "final " + r0.median.toFixed(2) + " vs " + expect0.toFixed(2));
+
+      // 4. 100% win rate
+      const r1 = runMonteCarlo({ ...base, winRate: 1, feePct: 0 }, seededRng(11));
+      const expect1 = 10000 * Math.pow(1 + 0.01 * 2, 200);
+      check("4. 100% win rate = only winning trades",
+        Math.abs(r1.median - expect1) / expect1 < 1e-9 && r1.p5 === r1.p95 && r1.streak95 === 0 && r1.worstDD === 0,
+        "final " + r1.median.toFixed(2) + " vs " + expect1.toFixed(2));
+
+      // 5. Higher risk -> higher drawdown
+      const rA = runMonteCarlo({ ...base, riskPct: 0.01, runs: 500 }, seededRng(2024));
+      const rB = runMonteCarlo({ ...base, riskPct: 0.05, runs: 500 }, seededRng(2024));
+      check("5. Higher risk per trade = higher drawdown", rB.avgDD > rA.avgDD,
+        rA.avgDD.toFixed(4) + " -> " + rB.avgDD.toFixed(4));
+
+      // 6. Fees reduce net expectancy
+      const rFee = runMonteCarlo({ ...base, feePct: 0.001, runs: 100 }, seededRng(5));
+      const gross = 0.45 * 2 - 0.55;
+      check("6. Fees reduce net expectancy",
+        Math.abs(rFee.expectancy - gross) < 1e-12 &&
+        Math.abs(rFee.netExpectancy - (gross - 0.1)) < 1e-12 &&
+        rFee.netExpectancy < rFee.expectancy,
+        "gross " + rFee.expectancy.toFixed(4) + " net " + rFee.netExpectancy.toFixed(4));
+
+      // 7. Static vs trailing differ (deterministic sequence: win, win, loss, loss)
+      const p7 = {
+        mode: "fixed", ddMode: "static", capital: 10000, winRate: 0.5, rr: 1,
+        riskPct: 0.01, riskDollar: 1000, feePct: 0, trades: 4, runs: 1, ddLimit: 0.1
+      };
+      const run7 = simulateRun(p7, chartSteps(4), () => { }, seq([0.1, 0.1, 0.9, 0.9]));
+      check("7. Static and trailing drawdown differ",
+        run7.trailingBreached === true && run7.staticBreached === false,
+        "final " + run7.finalBalance);
+
+      // 8. Ruin and prop-firm breach are independent
+      const p8a = {
+        mode: "fixed", ddMode: "static", capital: 10000, winRate: 0.5, rr: 1,
+        riskPct: 0.01, riskDollar: 1040, feePct: 0, trades: 5, runs: 1, ddLimit: 0.6
+      };
+      const run8a = simulateRun(p8a, chartSteps(5), () => { }, seq([0.9]));
+      const run8b = simulateRun({ ...p8a, ddLimit: 0.1 }, chartSteps(5), () => { }, seq([0.9]));
+      check("8. Risk of Ruin and prop-firm breach are independent",
+        run8a.ruined === true && run8a.staticBreached === false &&
+        run8b.ruined === true && run8b.staticBreached === true,
+        "balance " + run8a.finalBalance);
+
+      // 9. Empty inputs block execution
+      clearAll();
+      check("9. Empty inputs prevent simulation execution", validateAll() === null);
+      clearErrors();
+
+      // 10. Reset clears every numerical field
+      $("capital").value = "5000";
+      $("winRate").value = "55";
+      $("runs").value = "100";
+      clearAll();
+      check("10. Reset clears all numerical fields",
+        FIELDS.every(id => $(id).value === "") && $("seed").value === "");
+
+      console.table(out);
+      return out;
+    }
+    window.nexusTests = runSelfTests;
+
+    /* ---------- Boot ---------- */
+    clearAll();
+    if (/(?:\?|&)test\b/.test(location.search)) runSelfTests();
+  </script>
+</body>
+
+</html>
