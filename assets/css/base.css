@@ -1,0 +1,148 @@
+/* Nexus Studio design tokens: calm matte themes plus an expressive transparent glass theme. */
+:root {
+  --bg: #171b22;
+  --bg-glow: #202936;
+  --card: #202630;
+  --card-raised: #262e3a;
+  --line: #343e4c;
+  --input: #191f28;
+  --text: #e8edf4;
+  --muted: #a4afbd;
+  --subtle: #7f8b9b;
+  --accent: #91b8f5;
+  --primary: #477fc9;
+  --primary-hover: #568ed9;
+  --on-primary: #fff;
+  --good: #56c6a0;
+  --bad: #e47e88;
+  --warn: #e5b66d;
+  --chart-grid: #36404d;
+  --chart-sample: rgba(145,184,245,.18);
+  --chart-median: #91b8f5;
+  --chart-outer: #e47e88;
+  --chart-inner: #b4a0ed;
+  --chart-limit: #e5b66d;
+  --shadow: 0 10px 28px rgba(0,0,0,.14);
+  --focus: rgba(145,184,245,.42);
+  --radius: 18px;
+  --pad: 20px;
+  --gap: 18px;
+  --font: 14px;
+  color-scheme: dark;
+}
+
+/* 1. Midnight Graphite — dark without pure black or glass effects. */
+:root[data-theme="midnight-graphite"] {
+  --bg: #171b22; --bg-glow: #202936; --card: #202630; --card-raised: #29323e;
+  --line: #36404d; --input: #191f28; --text: #e8edf4; --muted: #a4afbd; --subtle: #7f8b9b;
+  --accent: #91b8f5; --primary: #477fc9; --primary-hover: #568ed9; --on-primary: #fff;
+  --good: #56c6a0; --bad: #e47e88; --warn: #e5b66d;
+  --chart-grid: #36404d; --chart-sample: rgba(145,184,245,.18); --chart-median: #91b8f5;
+  --chart-outer: #e47e88; --chart-inner: #b4a0ed; --chart-limit: #e5b66d;
+  --shadow: 0 10px 28px rgba(0,0,0,.14); --focus: rgba(145,184,245,.42);
+  color-scheme: dark;
+}
+
+/* 2. Warm Light — soft ivory background, not glaring white. */
+:root[data-theme="warm-light"] {
+  --bg: #f1efe9; --bg-glow: #e8e5dc; --card: #faf9f5; --card-raised: #fffefa;
+  --line: #dedbd2; --input: #fffefa; --text: #29313b; --muted: #697481; --subtle: #89929b;
+  --accent: #356da9; --primary: #356da9; --primary-hover: #285d96; --on-primary: #fff;
+  --good: #247b5c; --bad: #b94f5b; --warn: #93651d;
+  --chart-grid: #e1ded6; --chart-sample: rgba(53,109,169,.16); --chart-median: #356da9;
+  --chart-outer: #b94f5b; --chart-inner: #8065b3; --chart-limit: #93651d;
+  --shadow: 0 8px 24px rgba(53,48,37,.055); --focus: rgba(53,109,169,.28);
+  color-scheme: light;
+}
+
+/* 3. Slate Blue — muted blue-grey, distinct from the dark neutral theme. */
+:root[data-theme="slate-blue"] {
+  --bg: #202b38; --bg-glow: #29394b; --card: #293747; --card-raised: #334558;
+  --line: #405367; --input: #202d3b; --text: #e6edf4; --muted: #aab9c8; --subtle: #8296aa;
+  --accent: #9bc6dc; --primary: #477f9f; --primary-hover: #5590b1; --on-primary: #fff;
+  --good: #65c6aa; --bad: #e58b91; --warn: #e7c17d;
+  --chart-grid: #405367; --chart-sample: rgba(155,198,220,.17); --chart-median: #9bc6dc;
+  --chart-outer: #e58b91; --chart-inner: #b5a5e5; --chart-limit: #e7c17d;
+  --shadow: 0 10px 28px rgba(5,14,24,.17); --focus: rgba(155,198,220,.4);
+  color-scheme: dark;
+}
+
+
+
+/* 4. Crystal Glass — clearly transparent, rounded glass surfaces with readable type. */
+:root[data-theme="crystal-glass"] {
+  --bg: #111b2b; --bg-glow: #344b69; --card: rgba(224,238,255,.105); --card-raised: rgba(232,243,255,.155);
+  --line: rgba(225,239,255,.29); --input: rgba(9,20,36,.27); --text: #f4f8ff; --muted: #d0deef; --subtle: #a9bfd9;
+  --accent: #b9dcff; --primary: #4f91cf; --primary-hover: #69a8e3; --on-primary: #fff;
+  --good: #7ce0bb; --bad: #ff9ca8; --warn: #ffd18a;
+  --chart-grid: rgba(221,237,255,.22); --chart-sample: rgba(185,220,255,.2); --chart-median: #b9dcff;
+  --chart-outer: #ff9ca8; --chart-inner: #d0baff; --chart-limit: #ffd18a;
+  --shadow: 0 18px 48px rgba(2,10,24,.25); --focus: rgba(185,220,255,.52);
+  --radius: 22px; color-scheme: dark;
+}
+:root[data-theme="crystal-glass"][data-style="compact"] { --radius: 18px; }
+:root[data-theme="crystal-glass"][data-style="contrast"] { --radius: 20px; }
+
+/* UI density remains independent from the selected color theme. */
+:root[data-style="minimal"] { --radius: 18px; --pad: 20px; --gap: 18px; --font: 14px; }
+:root[data-style="compact"] { --radius: 13px; --pad: 13px; --gap: 12px; --font: 13px; }
+:root[data-style="contrast"] { --radius: 14px; --pad: 20px; --gap: 16px; --font: 15px; --line: color-mix(in srgb, var(--text) 34%, var(--bg)); }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  min-height: 100vh; margin: 0; color: var(--text);
+  background: radial-gradient(ellipse at 50% -18%, var(--bg-glow) 0, var(--bg) 62%);
+  font: var(--font)/1.58 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: background-color .18s ease, color .18s ease;
+}
+:root[data-theme="crystal-glass"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(80,145,207,.42) 0, transparent 34%),
+    radial-gradient(ellipse at 88% 18%, rgba(133,105,194,.34) 0, transparent 32%),
+    radial-gradient(ellipse at 52% 92%, rgba(49,117,151,.34) 0, transparent 38%),
+    linear-gradient(135deg, #101a2a 0%, #1a2a42 48%, #111d30 100%);
+  background-attachment: fixed;
+}
+:root[data-theme="crystal-glass"] body,
+:root[data-theme="crystal-glass"] .card,
+:root[data-theme="crystal-glass"] .navbar,
+:root[data-theme="crystal-glass"] .menu-panel,
+:root[data-theme="crystal-glass"] .footer,
+:root[data-theme="crystal-glass"] .btn,
+:root[data-theme="crystal-glass"] input,
+:root[data-theme="crystal-glass"] select,
+:root[data-theme="crystal-glass"] textarea {
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme="crystal-glass"] h1,
+:root[data-theme="crystal-glass"] h2,
+:root[data-theme="crystal-glass"] .brand,
+:root[data-theme="crystal-glass"] .kpi-value {
+  text-shadow: 0 1px 14px rgba(3,12,26,.28);
+}
+a { color: var(--accent); }
+h1 { font-size: clamp(1.55rem, 3vw, 2rem); margin: 0 0 7px; letter-spacing: -.025em; line-height: 1.22; }
+h2 { font-size: 1.12rem; margin: 0 0 10px; letter-spacing: -.01em; }
+p { line-height: 1.65; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+:root[data-style="contrast"] :focus-visible { outline-width: 4px; outline-offset: 4px; }
+.container { width: min(1320px, 100%); margin: 0 auto; padding: 0 20px; }
+.page { padding-top: 34px; padding-bottom: 44px; }
+.lead { color: var(--muted); max-width: 66ch; margin: 0 0 28px; }
+.center { text-align: center; }
+.center .lead { margin-left: auto; margin-right: auto; }
+.grid-cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.tool-layout { display: grid; gap: var(--gap); grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 8px; top: 8px; z-index: 50; background: var(--card-raised); padding: 8px; border-radius: 8px; }
+::selection { background: var(--primary); color: var(--on-primary); }
+@media (max-width: 860px) {
+  .tool-layout { grid-template-columns: minmax(0, 1fr); }
+  input[type="number"], select { font-size: 16px !important; }
+  .container { padding-left: 16px; padding-right: 16px; }
+  .page { padding-top: 26px; }
+}

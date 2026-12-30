@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Monte Carlo risk and drawdown simulator for traders. Runs entirely in your browser.">
+  <title>Monte Carlo Simulator · Nexus Studio</title>
+  <link rel="stylesheet" href="../../assets/css/base.css?v=3">
+  <link rel="stylesheet" href="../../assets/css/components.css?v=3">
+  <script src="../../assets/js/theme.js?v=3"></script>
+</head>
+<body data-page="monte-carlo">
+  <div id="site-header"></div>
+  <noscript><p class="center">This site needs JavaScript. <a href="../../index.html">Home</a></p></noscript>
+  <main id="main" class="container page">
+    <h1>Monte Carlo Risk &amp; Drawdown Simulator</h1>
+    <p class="lead">Stress-test a set of trading assumptions. Everything runs in your browser.</p>
+    <div class="tool-layout">
+      <form id="form" class="card" novalidate>
+        <fieldset id="inputs">
+          <legend class="sr-only">Simulation inputs</legend>
+        <div class="field">
+          <label for="capital">Starting balance ($)</label>
+          <input id="capital" type="number" step="any" placeholder="e.g. 10000" autocomplete="off" aria-describedby="err-capital">
+          <div class="error" id="err-capital"></div>
+        </div>
+        <div class="field">
+          <label for="mode">Risk method</label>
+          <select id="mode">
+            <option value="compound">Fixed fractional (% of current equity)</option>
+            <option value="fixed">Fixed dollar amount</option>
+          </select>
+        </div>
+        <div class="field" id="field-riskPct">
+          <label for="riskPct">Risk per trade (% of equity)</label>
+          <input id="riskPct" type="number" step="any" placeholder="e.g. 1" autocomplete="off" aria-describedby="err-riskPct">
+          <div class="error" id="err-riskPct"></div>
+        </div>
+        <div class="field" id="field-riskDollar">
+          <label for="riskDollar">Risk per trade ($)</label>
+          <input id="riskDollar" type="number" step="any" placeholder="e.g. 100" autocomplete="off" aria-describedby="err-riskDollar">
+          <div class="error" id="err-riskDollar"></div>
+        </div>
+        <div class="field">
+          <label for="winRate">Win rate (%)</label>
+          <input id="winRate" type="number" step="any" placeholder="e.g. 45" autocomplete="off" aria-describedby="err-winRate">
+          <div class="error" id="err-winRate"></div>
+        </div>
+        <div class="field">
+          <label for="winR">Average winning trade (R)</label>
+          <input id="winR" type="number" step="any" placeholder="e.g. 2" autocomplete="off" aria-describedby="winR-hint err-winR">
+          <div class="hint" id="winR-hint">2 means a win makes twice the amount risked.</div>
+          <div class="error" id="err-winR"></div>
+        </div>
+        <div class="field">
+          <label for="lossR">Average losing trade (R)</label>
+          <input id="lossR" type="number" step="any" placeholder="e.g. 1" autocomplete="off" aria-describedby="lossR-hint err-lossR">
+          <div class="hint" id="lossR-hint">Enter as a positive number. 1 means a full stop-out.</div>
+          <div class="error" id="err-lossR"></div>
+        </div>
+        <div class="field">
+          <label for="fee">Fee / slippage per trade (%, optional)</label>
+          <input id="fee" type="number" step="any" placeholder="e.g. 0.05" autocomplete="off" aria-describedby="fee-hint err-fee">
+          <div class="hint" id="fee-hint"></div>
+          <div class="error" id="err-fee"></div>
+        </div>
+        <div class="field">
+          <label for="trades">Trades per simulation</label>
+          <input id="trades" type="number" step="1" placeholder="e.g. 100" autocomplete="off" aria-describedby="err-trades">
+          <div class="error" id="err-trades"></div>
+        </div>
+        <div class="field">
+          <label for="runs">Simulation runs (10 to 10,000)</label>
+          <input id="runs" type="number" step="1" placeholder="e.g. 1000" autocomplete="off" aria-describedby="err-runs">
+          <div class="error" id="err-runs"></div>
+        </div>
+        <div class="field">
+          <label for="ruin">Ruin threshold (% of starting balance)</label>
+          <input id="ruin" type="number" step="any" placeholder="e.g. 50" autocomplete="off" aria-describedby="ruin-hint err-ruin">
+          <div class="hint" id="ruin-hint">Ruin = equity touches or falls below this level.</div>
+          <div class="error" id="err-ruin"></div>
+        </div>
+        <div class="field">
+          <label for="ddLimit">Prop-firm drawdown limit (%, optional)</label>
+          <input id="ddLimit" type="number" step="any" placeholder="e.g. 10" autocomplete="off" aria-describedby="ddLimit-hint err-ddLimit">
+          <div class="hint" id="ddLimit-hint">Leave blank to skip.</div>
+          <div class="error" id="err-ddLimit"></div>
+        </div>
+        <div class="field">
+          <label for="ddMode">Drawdown limit method</label>
+          <select id="ddMode">
+            <option value="static">Static (from starting balance)</option>
+            <option value="trailing">Trailing (from highest balance)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="seed">Random seed (optional)</label>
+          <input id="seed" type="number" step="1" placeholder="Blank = new random seed" autocomplete="off" aria-describedby="seed-hint err-seed">
+          <div class="hint" id="seed-hint">Same seed and inputs give identical results.</div>
+          <div class="error" id="err-seed"></div>
+        </div>
+          <label class="check"><input id="logScale" type="checkbox"> Logarithmic balance axis</label>
+          <label class="check"><input id="showLimit" type="checkbox" checked> Show ruin and drawdown lines</label>
+        </fieldset>
+        <div class="actions">
+          <button class="btn primary" id="runBtn" type="submit">Run Simulation</button>
+          <button class="btn" id="exampleBtn" type="button">Load example</button>
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+        </div>
+      </form>
+
+      <section class="stack" aria-label="Results">
+        <p class="status" id="status" role="status"></p>
+        <div class="progress-row" id="progressRow" hidden>
+          <progress id="progress" max="1" value="0" aria-label="Simulation progress"></progress>
+          <span id="progressText">0%</span>
+          <button class="btn" id="cancelBtn" type="button">Cancel</button>
+        </div>
+        <div class="kpis">
+        <div class="card">
+          <div class="kpi-label">Expectancy per trade</div>
+          <div class="kpi-value" id="kExp">-</div>
+          <div class="kpi-sub" id="kExpSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Median final equity</div>
+          <div class="kpi-value" id="kMedian">-</div>
+          <div class="kpi-sub" id="kMedianSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Median maximum drawdown</div>
+          <div class="kpi-value" id="kDD">-</div>
+          <div class="kpi-sub" id="kDDSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Risk of ruin</div>
+          <div class="kpi-value" id="kRuin">-</div>
+          <div class="kpi-sub" id="kRuinSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Probability of profit</div>
+          <div class="kpi-value" id="kProfit">-</div>
+          <div class="kpi-sub" id="kProfitSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Final equity, 10th to 90th percentile</div>
+          <div class="kpi-value" id="kRange">-</div>
+          <div class="kpi-sub" id="kRangeSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Drawdown limit breached</div>
+          <div class="kpi-value" id="kBreach">-</div>
+          <div class="kpi-sub" id="kBreachSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Losing streak, 95th percentile</div>
+          <div class="kpi-value" id="kStreak">-</div>
+          <div class="kpi-sub" id="kStreakSub"></div>
+        </div>
+        </div>
+        <div class="card">
+          <div class="chart-head">
+            <h2>Equity paths</h2>
+            <button class="btn" id="saveBtn" type="button" disabled>Save chart as PNG</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart" role="img" aria-label="Simulated equity paths. Final values are listed in the percentile table below."></canvas>
+            <div class="chart-tip" id="tip" hidden></div>
+          </div>
+          <ul class="legend" id="legend"></ul>
+          <p class="hint">Percentile lines are calculated trade by trade across all runs, so no single account followed them. Up to 30 individual runs are drawn faintly.</p>
+        </div>
+        <div class="card table-wrap">
+          <h2>Distribution across runs</h2>
+          <table>
+            <thead><tr><th scope="col">Percentile</th><th scope="col">Final equity</th><th scope="col">Return</th><th scope="col">Max drawdown</th></tr></thead>
+            <tbody id="table"><tr><th scope="row">No results yet</th><td>-</td><td>-</td><td>-</td></tr></tbody>
+          </table>
+          <p class="hint">Each column is ranked on its own: a row does not describe one run. A higher drawdown percentile means a deeper drawdown.</p>
+        </div>
+        <div class="card">
+          <details>
+            <summary>Model assumptions and limitations</summary>
+            <ul>
+              <li>Trades are independent, with a constant win rate and constant win and loss size. Real markets have clustering, gaps and changing conditions.</li>
+              <li>The fee is an extra cost on every trade: a % of current equity (fixed fractional) or of the starting balance (fixed dollar).</li>
+              <li>Equity never goes below zero. A loss larger than the account ends that run at $0 and it stops trading.</li>
+              <li>In fixed dollar mode the amount at risk is capped at the remaining balance.</li>
+              <li>Drawdown is measured on closed trades only. Intratrade drawdown is not modelled.</li>
+              <li>Educational tool, not financial advice. It does not predict future performance.</li>
+            </ul>
+          </details>
+        </div>
+        <aside class="card cta" aria-label="Trading Journal Pro">
+          <p><strong>Your simulation is based on assumptions. Your trading history shows what actually happened.</strong></p>
+          <p>Use Trading Journal Pro to record your trades, review your real win rate, average R and drawdowns, and compare your historical performance with your simulated scenarios.</p>
+          <a class="btn" href="https://nexus-studio-1ld.pages.dev" target="_blank" rel="noopener noreferrer">Explore Trading Journal Pro</a>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../../assets/js/app.js?v=3" data-root="../../"></script>
+  <script src="simulator.js?v=3"></script>
+</body>
+</html>

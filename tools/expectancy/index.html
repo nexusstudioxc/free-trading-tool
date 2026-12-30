@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calculate trading expectancy, profit factor, break-even win rate and the impact of trading costs.">
+  <title>Trading Expectancy Calculator · Nexus Studio</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <script src="../../assets/js/theme.js"></script>
+  <style>
+    .exp-intro { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:20px; }
+    .exp-intro .lead { margin-bottom:0; }
+    .exp-layout { display:grid; grid-template-columns:minmax(270px,350px) minmax(0,1fr); gap:var(--gap); align-items:start; }
+    .exp-form h2, .exp-results h2 { margin-bottom:14px; }
+    .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+    .field-grid .field { min-width:0; }
+    .section-label { margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--line); color:var(--text); font-size:.9rem; font-weight:700; }
+    .input-suffix { position:relative; }
+    .input-suffix input { padding-right:52px; }
+    .input-suffix span { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:.8rem; pointer-events:none; }
+    .exp-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); }
+    .exp-kpi { min-height:112px; }
+    .exp-kpi.primary-kpi { border-color:var(--accent); }
+    .exp-kpi .kpi-value { margin:4px 0; }
+    .metric-line { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
+    .metric-line:last-child { border-bottom:0; }
+    .metric-line span:first-child { color:var(--muted); }
+    .metric-line strong { text-align:right; font-variant-numeric:tabular-nums; }
+    .meter { height:12px; display:flex; overflow:hidden; background:var(--input); border:1px solid var(--line); border-radius:99px; margin:12px 0 7px; }
+    .meter-win { background:var(--good); width:45%; }
+    .meter-loss { background:var(--bad); flex:1; }
+    .meter-caption { display:flex; justify-content:space-between; color:var(--muted); font-size:.78rem; gap:8px; }
+    .edge-note { padding:12px; border:1px solid var(--line); border-radius:var(--radius); margin-top:14px; }
+    .scenario-table td, .scenario-table th { text-align:right; }
+    .scenario-table td:first-child, .scenario-table th:first-child { text-align:left; }
+    .scenario-table tr.current { background:color-mix(in srgb,var(--accent) 10%,transparent); font-weight:700; }
+    .exp-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .subtle { color:var(--muted); font-size:.8rem; }
+    .positive { color:var(--good); } .negative { color:var(--bad); }
+    .formula { overflow-wrap:anywhere; background:var(--input); border:1px solid var(--line); padding:10px 12px; border-radius:var(--radius); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.85rem; }
+    @media(max-width:900px){.exp-layout{grid-template-columns:minmax(0,1fr)} }
+    @media(max-width:680px){.exp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:460px){.exp-kpis,.field-grid{grid-template-columns:minmax(0,1fr)}}
+  </style>
+</head>
+<body data-page="expectancy">
+  <div id="site-header"></div>
+  <noscript><p class="center">This site needs JavaScript. <a href="../../index.html">Home</a></p></noscript>
+  <main id="main" class="container page">
+    <div class="exp-intro">
+      <div>
+        <h1>Trading Expectancy Calculator</h1>
+        <p class="lead">Measure what your average trade is worth, account for trading costs, and see the win rate you need to break even. Everything runs locally in your browser.</p>
+      </div>
+      <span class="badge active">Free · No account required</span>
+    </div>
+
+    <div class="exp-layout">
+      <form id="expectancyForm" class="card exp-form" novalidate>
+        <h2>Trading assumptions</h2>
+        <div class="field">
+          <label for="unitMode">Input format</label>
+          <select id="unitMode">
+            <option value="currency">Account currency</option>
+            <option value="r">R-multiples (R)</option>
+          </select>
+          <div class="hint">Use currency amounts from your trade history, or use R to compare trades independently of account size.</div>
+        </div>
+        <div class="field" id="currencyField">
+          <label for="currency" id="currencyLabel">Currency</label>
+          <select id="currency">
+            <option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option><option value="CAD">CAD — Canadian Dollar</option><option value="AUD">AUD — Australian Dollar</option><option value="CHF">CHF — Swiss Franc</option><option value="JPY">JPY — Japanese Yen</option><option value="USDT">USDT — Tether (display only)</option>
+          </select>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="winRate">Win rate (%)</label>
+            <input id="winRate" type="number" min="0" max="100" step="any" value="45" inputmode="decimal" aria-describedby="err-winRate">
+            <div class="error" id="err-winRate"></div>
+          </div>
+          <div class="field">
+            <label for="trades">Number of trades</label>
+            <input id="trades" type="number" min="1" max="100000000" step="1" value="100" inputmode="numeric" aria-describedby="err-trades">
+            <div class="error" id="err-trades"></div>
+          </div>
+          <div class="field">
+            <label for="avgWin" id="avgWinLabel">Average winning trade</label>
+            <input id="avgWin" type="number" min="0.00000001" step="any" value="200" inputmode="decimal" aria-describedby="err-avgWin">
+            <div class="error" id="err-avgWin"></div>
+          </div>
+          <div class="field">
+            <label for="avgLoss" id="avgLossLabel">Average losing trade</label>
+            <input id="avgLoss" type="number" min="0.00000001" step="any" value="100" inputmode="decimal" aria-describedby="err-avgLoss">
+            <div class="error" id="err-avgLoss"></div>
+          </div>
+        </div>
+        <div class="section-label">Trading costs</div>
+        <div class="field">
+          <label for="cost">Average total cost per trade <span id="costUnit">(currency)</span></label>
+          <input id="cost" type="number" min="0" step="any" value="5" inputmode="decimal" aria-describedby="costHint err-cost">
+          <div class="hint" id="costHint">Include the combined average fees, spread and slippage for one completed trade. Enter zero if already included in your average results.</div>
+          <div class="error" id="err-cost"></div>
+        </div>
+        <div class="field" id="riskUnitField" hidden>
+          <label for="rValue">Value of 1R (optional, for currency estimates)</label>
+          <input id="rValue" type="number" min="0.00000001" step="any" value="100" inputmode="decimal" aria-describedby="rValueHint err-rValue">
+          <div class="hint" id="rValueHint">Set how much money one R represents. The core expectancy remains in R.</div>
+          <div class="error" id="err-rValue"></div>
+        </div>
+        <div class="exp-actions">
+          <button class="btn primary" type="submit">Calculate</button>
+          <button class="btn" id="exampleBtn" type="button">Load example</button>
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+        </div>
+        <p class="subtle">Use averages from a representative sample of closed trades. Results are estimates based on the inputs, not a forecast.</p>
+      </form>
+
+      <section class="stack exp-results" aria-label="Expectancy results" aria-live="polite">
+        <p class="status" id="status" role="status">Enter your trading statistics to calculate expectancy.</p>
+        <div class="exp-kpis">
+          <div class="card exp-kpi primary-kpi">
+            <div class="kpi-label">Net expectancy / trade</div><div class="kpi-value" id="netExpectancy">—</div><div class="kpi-sub" id="netExpectancySub">After average costs</div>
+          </div>
+          <div class="card exp-kpi">
+            <div class="kpi-label">Gross expectancy / trade</div><div class="kpi-value" id="grossExpectancy">—</div><div class="kpi-sub">Before costs</div>
+          </div>
+          <div class="card exp-kpi">
+            <div class="kpi-label">Break-even win rate</div><div class="kpi-value" id="breakEven">—</div><div class="kpi-sub">Including average costs</div>
+          </div>
+          <div class="card exp-kpi">
+            <div class="kpi-label">Net profit factor</div><div class="kpi-value" id="profitFactor">—</div><div class="kpi-sub">After average costs</div>
+          </div>
+          <div class="card exp-kpi">
+            <div class="kpi-label">Expectancy in R</div><div class="kpi-value" id="expectancyR">—</div><div class="kpi-sub">Net result ÷ average loss</div>
+          </div>
+          <div class="card exp-kpi">
+            <div class="kpi-label">Estimated net result</div><div class="kpi-value" id="totalResult">—</div><div class="kpi-sub" id="totalResultSub">Across entered trade count</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Win / loss balance</h2>
+          <div class="meter" role="img" aria-label="Win rate compared with loss rate"><div class="meter-win" id="winMeter"></div><div class="meter-loss" id="lossMeter"></div></div>
+          <div class="meter-caption"><span id="winCaption">Wins —</span><span id="lossCaption">Losses —</span></div>
+          <div class="metric-line"><span>Average winning trade</span><strong id="metricAvgWin">—</strong></div>
+          <div class="metric-line"><span>Average losing trade</span><strong id="metricAvgLoss">—</strong></div>
+          <div class="metric-line"><span>Average cost per trade</span><strong id="metricCost">—</strong></div>
+          <div class="metric-line"><span>Net average winning outcome</span><strong id="netWin">—</strong></div>
+          <div class="metric-line"><span>Net average losing outcome</span><strong id="netLoss">—</strong></div>
+          <div class="edge-note" id="edgeNote">Your expectancy assessment will appear here.</div>
+        </div>
+
+        <div class="card table-wrap">
+          <h2>Win-rate sensitivity</h2>
+          <p class="hint">See how expectancy changes if your win rate is 10 or 5 percentage points higher or lower, while average win, average loss and costs stay unchanged.</p>
+          <table class="scenario-table">
+            <thead><tr><th scope="col">Win rate</th><th scope="col">Net expectancy</th><th scope="col">Net profit factor</th><th scope="col">Edge</th></tr></thead>
+            <tbody id="scenarioBody"><tr><th scope="row">—</th><td>—</td><td>—</td><td>—</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="chart-head"><h2>How expectancy is calculated</h2><button class="btn" id="copyBtn" type="button">Copy results</button></div>
+          <p class="formula">Expectancy = (Win rate × Average win) − (Loss rate × Average loss) − Cost per trade</p>
+          <p class="formula">Break-even win rate = (Average loss + Cost) ÷ (Average win + Average loss)</p>
+          <p class="hint">Profit factor compares the total value of winning trades with losing trades. Net profit factor applies the average cost to both outcomes. If costs consume all of the average winning trade, net profit factor is zero (or not defined when there are no losing trades).</p>
+          <div class="exp-actions"><button class="btn" id="csvBtn" type="button">Export CSV</button></div>
+          <p class="subtle" id="copyStatus" role="status"></p>
+        </div>
+        <div class="card">
+          <details>
+            <summary>Assumptions and limitations</summary>
+            <ul>
+              <li>Win rate, average win and average loss are treated as stable averages for the trades being evaluated.</li>
+              <li>Average cost is deducted once from every completed trade, whether it wins or loses. Do not enter costs again if your average win and loss are already net of fees, spread and slippage.</li>
+              <li>Break-even win rate assumes the same average cost on every trade and the same average win and loss sizes.</li>
+              <li>Estimated net result is expectancy multiplied by the number of trades entered. It is an arithmetic estimate, not a compounded equity projection.</li>
+              <li>Profit factor is based on average outcomes and probabilities; it does not show variance, trade sequencing, drawdown or the risk of ruin.</li>
+              <li>This calculator is educational and does not predict future performance or provide financial advice.</li>
+            </ul>
+          </details>
+        </div>
+        <aside class="card cta" aria-label="Trading Journal Pro">
+          <p><strong>A strategy's edge is only as reliable as the data behind it.</strong></p>
+          <p>Track closed trades in Trading Journal Pro, then use your actual win rate, average win and average loss to review your trading expectancy.</p>
+          <a class="btn" href="https://nexus-studio-1ld.pages.dev" target="_blank" rel="noopener noreferrer">Explore Trading Journal Pro</a>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../../assets/js/app.js" data-root="../../"></script>
+  <script src="calculator.js"></script>
+</body>
+</html>

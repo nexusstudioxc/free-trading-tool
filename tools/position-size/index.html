@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calculate position size from account risk, entry price, stop-loss distance and estimated trading costs.">
+  <title>Position Size Calculator · Nexus Studio</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <script src="../../assets/js/theme.js"></script>
+  <style>
+    .ps-intro{max-width:820px;margin-bottom:22px}.ps-layout{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.35fr);gap:var(--gap);align-items:start}.ps-panel h2{margin-bottom:14px}.ps-section{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}.ps-section:first-of-type{border-top:0;padding-top:0;margin-top:0}.ps-section-title{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 11px}.ps-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.ps-fields .field{min-width:0}.ps-full{grid-column:1/-1}.ps-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ps-inline>*{flex:1}.ps-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--muted);font-size:.9rem}.ps-toggle input{accent-color:var(--primary)}.ps-segment{display:flex;gap:7px;flex-wrap:wrap}.ps-segment label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:var(--radius);padding:8px 11px;cursor:pointer}.ps-segment input{accent-color:var(--primary)}.ps-results{position:sticky;top:14px}.ps-primary-result{padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--accent) 8%,var(--card)));margin-bottom:var(--gap)}.ps-primary-label{font-size:.86rem;color:var(--muted)}.ps-primary-value{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.15;letter-spacing:-.04em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ps-primary-sub{font-size:.82rem;color:var(--muted);margin-top:5px}.ps-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}.ps-metric{min-width:0}.ps-metric .kpi-value{font-size:1.2rem}.ps-result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.ps-warning{border:1px solid var(--warn);border-radius:var(--radius);padding:12px 14px;color:var(--text);background:color-mix(in srgb,var(--warn) 8%,var(--card));margin-bottom:var(--gap)}.ps-warning strong{color:var(--warn)}.ps-error{border:1px solid var(--bad);border-radius:var(--radius);padding:12px 14px;color:var(--bad);margin-bottom:var(--gap)}.ps-bar{height:12px;border-radius:99px;background:var(--input);border:1px solid var(--line);overflow:hidden}.ps-bar>span{display:block;height:100%;width:0;background:var(--good);transition:width .2s}.ps-bar.over>span{background:var(--bad)}.ps-viz-row{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--muted);margin:10px 0 6px}.ps-sensitivity{width:100%;border-collapse:collapse}.ps-sensitivity th,.ps-sensitivity td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}.ps-sensitivity th:first-child,.ps-sensitivity td:first-child{text-align:left}.ps-sensitivity tr.is-current{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}.ps-note{font-size:.82rem;color:var(--muted)}.ps-cta{margin-top:var(--gap)}.ps-hidden{display:none!important}.ps-chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted);font-size:.75rem}.ps-help{margin-top:var(--gap)}.ps-help li{margin:6px 0}
+    @media(max-width:900px){.ps-layout{grid-template-columns:1fr}.ps-results{position:static}}
+    @media(max-width:560px){.ps-fields,.ps-metrics{grid-template-columns:1fr}.ps-primary-value{font-size:2rem}}
+  </style>
+</head>
+<body data-page="position-size">
+  <div id="site-header"></div>
+  <noscript><p class="center">This calculator needs JavaScript. <a href="../../index.html">Home</a></p></noscript>
+  <main id="main" class="container page">
+    <div class="ps-intro">
+      <span class="badge active">Available</span>
+      <h1>Position Size Calculator</h1>
+      <p class="lead">Calculate a position size from your account risk, entry price and stop-loss. Include estimated fees and slippage to see a more realistic stop-out risk before placing a trade.</p>
+      <p class="ps-note">Calculations run locally in your browser. No market data or account connection is used.</p>
+    </div>
+
+    <div class="ps-layout">
+      <form id="ps-form" class="card ps-panel" novalidate>
+        <section class="ps-section">
+          <h2 class="ps-section-title">1. Account &amp; risk</h2>
+          <div class="ps-fields">
+            <div class="field"><label for="accountBalance">Account balance</label><input id="accountBalance" type="number" min="0" step="any" value="10000" inputmode="decimal"></div>
+            <div class="field"><label for="accountCurrency">Account currency</label><select id="accountCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>CAD</option><option>AUD</option><option>CHF</option><option>USDT</option><option>USDC</option><option value="OTHER">Other / specify</option></select></div>
+            <div class="field ps-full ps-segment" role="group" aria-label="Risk calculation mode">
+              <label><input type="radio" name="riskMode" value="percent" checked> % of balance</label>
+              <label><input type="radio" name="riskMode" value="fixed"> Fixed amount</label>
+            </div>
+            <div class="field" id="risk-percent-wrap"><label for="riskPercent">Risk per trade (%)</label><input id="riskPercent" type="number" min="0" max="100" step="any" value="1"></div>
+            <div class="field ps-hidden" id="risk-fixed-wrap"><label for="riskFixed">Fixed risk amount</label><input id="riskFixed" type="number" min="0" step="any" value="100"></div>
+            <div class="field ps-hidden" id="account-other-wrap"><label for="accountCurrencyOther">Account currency code</label><input id="accountCurrencyOther" type="text" maxlength="8" placeholder="e.g. NZD"></div>
+          </div>
+        </section>
+
+        <section class="ps-section">
+          <h2 class="ps-section-title">2. Instrument &amp; trade</h2>
+          <div class="ps-fields">
+            <div class="field"><label for="instrument">Instrument type</label><select id="instrument"><option value="spot">Spot / Crypto</option><option value="stocks">Stocks</option><option value="forex">Forex</option><option value="futures">Linear Futures</option></select></div>
+            <div class="field"><label for="symbol">Symbol (optional)</label><input id="symbol" type="text" maxlength="24" placeholder="e.g. BTCUSDT"></div>
+            <div class="field"><label for="direction">Direction</label><select id="direction"><option value="long">Long</option><option value="short">Short</option></select></div>
+            <div class="field"><label for="quoteCurrency">Quote / P&amp;L currency</label><input id="quoteCurrency" type="text" maxlength="8" value="USD" placeholder="e.g. USD"></div>
+            <div class="field"><label for="entryPrice">Entry price</label><input id="entryPrice" type="number" min="0" step="any" value="100"></div>
+            <div class="field"><label for="stopPrice">Stop-loss price</label><input id="stopPrice" type="number" min="0" step="any" value="95"></div>
+            <div class="field"><label for="takeProfit">Take-profit price (optional)</label><input id="takeProfit" type="number" min="0" step="any" placeholder="e.g. 110"></div>
+            <div class="field"><label for="conversionRate">Conversion: account currency per 1 quote unit</label><input id="conversionRate" type="number" min="0" step="any" value="1"></div>
+            <p class="hint ps-full" id="conversion-hint">If quote currency differs from account currency, enter how many units of your account currency equal 1 unit of the quote currency. Example: 1 EUR = 1.08 USD → enter 1.08 when USD is the account currency.</p>
+          </div>
+        </section>
+
+        <section class="ps-section" id="forex-section">
+          <h2 class="ps-section-title">3. Forex contract settings</h2>
+          <div class="ps-fields">
+            <div class="field"><label for="baseCurrency">Forex base currency</label><input id="baseCurrency" type="text" maxlength="8" value="EUR" placeholder="e.g. EUR"></div>
+            <div class="field"><label for="lotType">Lot size</label><select id="lotType"><option value="100000">Standard (100,000 units)</option><option value="10000">Mini (10,000 units)</option><option value="1000">Micro (1,000 units)</option><option value="custom">Custom contract size</option></select></div>
+            <div class="field" id="custom-contract-wrap"><label for="contractSize">Custom contract size (units / lot)</label><input id="contractSize" type="number" min="0" step="any" value="100000"></div>
+            <div class="field"><label for="pipSize">Pip size</label><input id="pipSize" type="number" min="0" step="any" value="0.0001"></div>
+            <div class="field"><label for="pipDigits">Display precision</label><select id="pipDigits"><option value="1">1 decimal</option><option value="2" selected>2 decimals</option><option value="3">3 decimals</option><option value="4">4 decimals</option></select></div>
+          </div>
+          <p class="hint">For most non-JPY pairs, pip size is 0.0001. For many JPY pairs, it is 0.01. Confirm the contract specification with your broker.</p>
+        </section>
+
+        <section class="ps-section" id="futures-section">
+          <h2 class="ps-section-title">4. Linear futures settings</h2>
+          <div class="ps-fields">
+            <div class="field"><label for="multiplier">Contract multiplier</label><input id="multiplier" type="number" min="0" step="any" value="1"></div>
+            <div class="field"><label for="leverage">Leverage (for margin estimate)</label><input id="leverage" type="number" min="0" step="any" value="5"></div>
+          </div>
+          <p class="hint">Only linear contracts are modeled. Inverse contracts, maintenance margin, funding and exchange-specific liquidation rules are not included.</p>
+        </section>
+
+        <section class="ps-section">
+          <h2 class="ps-section-title">5. Execution costs &amp; quantity rules</h2>
+          <label class="ps-toggle"><input id="feesEnabled" type="checkbox" checked> Include estimated trading fees</label>
+          <div class="field"><label for="feeType">Fee model</label><select id="feeType"><option value="percent">Percentage of filled value</option><option value="unit">Per unit / contract / lot</option><option value="order">Flat amount per order</option></select></div>
+          <div class="ps-fields" id="fee-fields">
+            <div class="field"><label for="entryFee" id="entry-fee-label">Entry fee (%)</label><input id="entryFee" type="number" min="0" step="any" value="0.04"></div>
+            <div class="field"><label for="exitFee" id="exit-fee-label">Exit fee (%)</label><input id="exitFee" type="number" min="0" step="any" value="0.04"></div>
+          </div>
+          <label class="ps-toggle"><input id="slippageEnabled" type="checkbox"> Include adverse entry and stop slippage</label>
+          <div class="ps-fields ps-hidden" id="slippage-wrap">
+            <div class="field"><label for="entrySlippage">Entry slippage</label><input id="entrySlippage" type="number" min="0" step="any" value="0"><div class="hint" id="entry-slip-hint">Price units; applied adversely to entry.</div></div>
+            <div class="field"><label for="exitSlippage">Stop-exit slippage</label><input id="exitSlippage" type="number" min="0" step="any" value="0.05"><div class="hint" id="exit-slip-hint">Price units; applied adversely to stop execution.</div></div>
+          </div>
+          <div class="ps-fields">
+            <div class="field"><label for="minQty">Minimum quantity</label><input id="minQty" type="number" min="0" step="any" value="0.001"></div>
+            <div class="field"><label for="qtyStep">Quantity step</label><input id="qtyStep" type="number" min="0" step="any" value="0.001"></div>
+          </div>
+          <p class="hint" id="qty-hint">Quantity is rounded down to the selected step so estimated risk does not exceed your risk budget.</p>
+        </section>
+
+        <div class="actions">
+          <button class="btn primary" type="submit" id="calculate-btn">Calculate position</button>
+          <button class="btn" type="button" id="reset-btn">Reset</button>
+        </div>
+      </form>
+
+      <section class="stack ps-results" aria-label="Position size results" aria-live="polite">
+        <div id="result-placeholder" class="card">
+          <h2>Your position plan</h2>
+          <p class="lead">Enter your account and trade details, then select Calculate position. Your results and risk breakdown will appear here.</p>
+        </div>
+        <div id="result-error" class="ps-error ps-hidden" role="alert"></div>
+        <div id="result-warning" class="ps-warning ps-hidden" role="status"></div>
+        <div id="results" class="ps-hidden">
+          <div class="ps-primary-result">
+            <div class="ps-primary-label">Recommended position size</div>
+            <div class="ps-primary-value" id="out-quantity">—</div>
+            <div class="ps-primary-sub" id="out-quantity-sub"></div>
+            <div class="ps-result-actions"><button class="btn primary" type="button" id="copy-quantity">Copy position size</button><button class="btn" type="button" id="copy-summary">Copy full breakdown</button><span class="ps-note" id="copy-status" role="status"></span></div>
+          </div>
+          <div class="ps-metrics" id="metrics">
+            <div class="card ps-metric"><div class="kpi-label">Risk budget</div><div class="kpi-value" id="out-budget">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Estimated loss at stop</div><div class="kpi-value" id="out-loss">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Actual risk / balance</div><div class="kpi-value" id="out-risk-pct">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Stop distance</div><div class="kpi-value" id="out-distance">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Position notional</div><div class="kpi-value" id="out-notional">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Total estimated costs</div><div class="kpi-value" id="out-costs">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Entry fee</div><div class="kpi-value" id="out-entry-fee">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Exit fee</div><div class="kpi-value" id="out-exit-fee">—</div></div>
+            <div class="card ps-metric"><div class="kpi-label">Estimated stop slippage</div><div class="kpi-value" id="out-slippage">—</div></div>
+            <div class="card ps-metric" id="metric-margin"><div class="kpi-label">Estimated initial margin</div><div class="kpi-value" id="out-margin">—</div></div>
+            <div class="card ps-metric" id="metric-rr"><div class="kpi-label">Risk-to-reward</div><div class="kpi-value" id="out-rr">—</div></div>
+            <div class="card ps-metric" id="metric-profit"><div class="kpi-label">Estimated profit at target</div><div class="kpi-value" id="out-profit">—</div></div>
+            <div class="card ps-metric" id="metric-pips"><div class="kpi-label">Stop distance in pips</div><div class="kpi-value" id="out-pips">—</div></div>
+            <div class="card ps-metric" id="metric-pip-value"><div class="kpi-label">Pip value per lot</div><div class="kpi-value" id="out-pip-value">—</div></div>
+          </div>
+          <div class="card">
+            <h2>Risk budget usage</h2>
+            <div class="ps-viz-row"><span>Estimated stop-out loss</span><strong id="out-budget-label">—</strong></div>
+            <div class="ps-bar" id="risk-bar"><span id="risk-bar-fill"></span></div>
+            <p class="ps-note" id="risk-bar-note"></p>
+          </div>
+          <div class="card">
+            <h2>Stop-distance sensitivity</h2>
+            <p class="ps-note">Illustrative position sizes at different stop distances, holding the risk budget and other assumptions constant. This is not a market forecast.</p>
+            <div class="table-wrap"><table class="ps-sensitivity"><thead><tr><th>Stop distance</th><th>Position size</th><th>Estimated stop loss</th></tr></thead><tbody id="sensitivity-body"></tbody></table></div>
+          </div>
+        </div>
+        <div class="card ps-help">
+          <details>
+            <summary>How the calculation works</summary>
+            <ul>
+              <li>Risk budget is account balance multiplied by risk percentage, or the fixed amount you enter.</li>
+              <li>Stop distance is the absolute difference between entry and stop price.</li>
+              <li>Position size is solved so modeled price loss, entry and exit fees, and optional adverse stop slippage fit within the risk budget.</li>
+              <li>Quantity is rounded down to the selected quantity step. Actual modeled risk may therefore be below the budget.</li>
+              <li>Forex slippage is entered in pips. If your account currency is the pair base currency, quote P&L is converted using the relevant fill price; otherwise enter a manual conversion rate.</li>
+              <li>Futures margin is a simplified notional divided by leverage estimate. It is not a liquidation or maintenance-margin calculation.</li>
+            </ul>
+          </details>
+        </div>
+        <aside class="card cta ps-cta" aria-label="Trading Journal Pro">
+          <p><strong>A position plan sets the risk before a trade. A journal helps you review the risk you actually took.</strong></p>
+          <p>Record your trades in Trading Journal Pro, review your historical risk and performance, and compare planned risk with real outcomes.</p>
+          <a class="btn" href="https://nexus-studio-1ld.pages.dev" target="_blank" rel="noopener noreferrer">Explore Trading Journal Pro</a>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../../assets/js/app.js" data-root="../../"></script>
+  <script src="calculator.js"></script>
+  <script src="position-size.js"></script>
+</body>
+</html>
