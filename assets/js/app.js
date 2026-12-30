@@ -15,7 +15,7 @@
     ["Website", "https://nexus-studio-1ld.pages.dev"],
     ["Telegram Support: @Nexushqh", "https://t.me/Nexushqh"],
     ["X (Business): @Nexusstudioxc", "https://x.com/Nexusstudioxc"],
-    ["GitHub Repo (placeholder link)", REPO_URL]
+    ["GitHub Repo https://github.com/nexusstudioxc/free-trading-tool", REPO_URL]
   ];
   var current = document.body.getAttribute("data-page");
 
