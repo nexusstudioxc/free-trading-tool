@@ -1,94 +1,186 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Free trading calculators and simulators by Nexus Studio for position sizing and risk. No account required.">
+  <meta name="description" content="Free trading tools by Nexus Studio. Calculate position sizes, analyze trading expectancy, simulate risk and drawdowns, and plan recovery scenarios.">
   <title>Free Trading Tools · Nexus Studio</title>
-  <link rel="stylesheet" href="assets/css/base.css?v=3">
-  <link rel="stylesheet" href="assets/css/components.css?v=3">
-  <script src="assets/js/theme.js?v=3"></script>
+  <link rel="stylesheet" href="assets/css/base.css?v=4">
+  <link rel="stylesheet" href="assets/css/components.css?v=4">
+  <script src="assets/js/theme.js?v=4"></script>
 </head>
 <body data-page="home">
   <div id="site-header"></div>
-  <noscript><p class="center">This site needs JavaScript. <a href="index.html">Home</a></p></noscript>
+
+  <noscript>
+    <p class="center">This site needs JavaScript. <a href="index.html">Home</a></p>
+  </noscript>
+
   <main id="main" class="container page home">
+
     <section class="intro">
       <h1>Free Trading Tools by Nexus Studio</h1>
-      <p class="lead">A small set of calculators and simulators for planning trades and understanding risk. They are free, need no account, and run in your browser, so the numbers you enter stay on your device.</p>
+      <p class="lead">
+        A collection of practical calculators and simulators for planning trades,
+        measuring strategy performance, and understanding risk. Free to use,
+        with no account required. All calculations run in your browser, keeping
+        your inputs on your device.
+      </p>
     </section>
 
     <section aria-labelledby="help-title">
       <h2 id="help-title">What these tools help you do</h2>
+
       <div class="columns">
-        <div><h3>Decide how much to trade</h3><p>Turn a risk limit and a stop-loss into a position size before you place the order.</p></div>
-        <div><h3>See the range of outcomes</h3><p>Test how the same win rate and reward can produce very different equity paths and drawdowns.</p></div>
-        <div><h3>Question your assumptions</h3><p>Check whether a plan still makes sense after fees, losing streaks and drawdown limits.</p></div>
+        <div>
+          <h3>Calculate position sizes</h3>
+          <p>Turn your account balance, risk limit, entry and stop-loss into a calculated position size.</p>
+        </div>
+
+        <div>
+          <h3>Understand trading performance</h3>
+          <p>Evaluate expectancy, win rate, average wins and losses, and the effect of trading costs.</p>
+        </div>
+
+        <div>
+          <h3>Explore risk and recovery</h3>
+          <p>Simulate possible account outcomes, examine drawdowns, and calculate the returns needed to recover losses.</p>
+        </div>
       </div>
     </section>
 
     <section aria-labelledby="who-title">
       <h2 id="who-title">Who they are for</h2>
-      <p>Traders of stocks, spot crypto, forex and linear futures who want to size and review risk with explicit numbers. That includes people learning risk management, discretionary and systematic traders, and anyone trading under a drawdown limit, such as a funded-account rule. The tools do not give signals or predict prices.</p>
+      <p>
+        Traders of stocks, spot crypto, forex and linear futures who want to
+        understand their trading risk and evaluate their decisions with
+        explicit numbers. The tools are useful for beginners learning risk
+        management, discretionary traders reviewing their performance,
+        systematic traders testing assumptions, and traders operating under
+        drawdown limits. They do not generate trading signals or predict prices.
+      </p>
     </section>
 
     <section aria-labelledby="tools-title">
       <h2 id="tools-title">The tools</h2>
+
       <article class="card tool-row featured">
         <div>
           <span class="badge active">Available</span>
           <h3>Monte Carlo Risk &amp; Drawdown Simulator</h3>
-          <p>Runs thousands of simulated trade sequences from your win rate, average win and loss, and risk per trade. Shows outcome percentiles, drawdowns, losing streaks and risk of ruin, with repeatable seeded runs.</p>
-          <p class="who"><strong>For:</strong> traders who want to stress-test a strategy's risk settings before relying on them.</p>
+          <p>
+            Simulates thousands of possible trade sequences using your win rate,
+            average win and loss, and risk per trade. Explore outcome percentiles,
+            maximum drawdowns, losing streaks, probability of profit and risk of ruin.
+          </p>
+          <p class="who">
+            <strong>For:</strong> traders who want to examine how different risk
+            settings and losing sequences could affect their account.
+          </p>
         </div>
         <a class="btn primary" href="tools/monte-carlo/index.html">Run a simulation</a>
       </article>
+
       <article class="card tool-row">
         <div>
           <span class="badge active">Available</span>
           <h3>Position Size Calculator</h3>
-          <p>Calculates a position size for spot and stocks, forex or linear futures, including fees, slippage, currency conversion and your broker's quantity step.</p>
-          <p class="who"><strong>For:</strong> anyone about to place a trade with a defined stop-loss.</p>
+          <p>
+            Calculates position size based on account balance, risk budget,
+            entry price and stop-loss. Supports spot, stocks, forex and linear
+            futures, with fee models, entry and exit slippage, currency conversion,
+            quantity steps and estimated margin.
+          </p>
+          <p class="who">
+            <strong>For:</strong> traders who want to calculate position size
+            and estimated stop-loss risk before entering a trade.
+          </p>
         </div>
-        <a class="btn primary" href="tools/position-size/index.html">Calculate a size</a>
+        <a class="btn primary" href="tools/position-size/index.html">Calculate position size</a>
       </article>
-      <article class="card tool-row soon">
+
+      <article class="card tool-row">
         <div>
-          <span class="badge">Coming Soon</span>
+          <span class="badge active">Available</span>
           <h3>Trading Expectancy Calculator</h3>
-          <p>Will show the average result per trade implied by a win rate, average win and average loss.</p>
-          <p class="who"><strong>For:</strong> traders reviewing whether their results have a positive average.</p>
+          <p>
+            Evaluates the average expected result of a trading strategy using
+            win rate, average winning trade and average losing trade. Includes
+            net expectancy, break-even win rate, profit factor, trading costs
+            and alternative performance scenarios.
+          </p>
+          <p class="who">
+            <strong>For:</strong> traders who want to understand whether their
+            strategy has a positive mathematical expectation after costs.
+          </p>
         </div>
-        <a class="btn" href="tools/expectancy/index.html">Preview</a>
+        <a class="btn primary" href="tools/expectancy/index.html">Calculate expectancy</a>
       </article>
-      <article class="card tool-row soon">
+
+      <article class="card tool-row">
         <div>
-          <span class="badge">Coming Soon</span>
+          <span class="badge active">Available</span>
           <h3>Drawdown Recovery Calculator</h3>
-          <p>Will show the gain needed to get back to even after a drawdown.</p>
-          <p class="who"><strong>For:</strong> traders setting a maximum loss they are prepared to recover from.</p>
+          <p>
+            Calculates the percentage gain required to recover from an account
+            drawdown. Compare different loss scenarios, recovery targets and
+            estimated recovery paths under assumed returns.
+          </p>
+          <p class="who">
+            <strong>For:</strong> traders who want to understand the impact of
+            account losses and the recovery required to return to a previous balance.
+          </p>
         </div>
-        <a class="btn" href="tools/drawdown-recovery/index.html">Preview</a>
+        <a class="btn primary" href="tools/drawdown-recovery/index.html">Calculate recovery</a>
       </article>
     </section>
 
     <section aria-labelledby="flow-title">
       <h2 id="flow-title">How the tools fit your workflow</h2>
+
       <ol class="flow">
-        <li class="card"><h3>Check the edge</h3><p>Estimate the average result per trade from your records. <span class="muted">Expectancy, coming soon.</span></p></li>
-        <li class="card"><h3>Stress-test the risk</h3><p>Choose a risk per trade you could live with through bad sequences. <span class="muted">Monte Carlo.</span></p></li>
-        <li class="card"><h3>Size each trade</h3><p>Apply that risk to the entry and stop in front of you. <span class="muted">Position Size.</span></p></li>
-        <li class="card"><h3>Plan for drawdowns</h3><p>Know what a recovery would require before you need one. <span class="muted">Drawdown Recovery, coming soon.</span></p></li>
+        <li class="card">
+          <h3>Check the edge</h3>
+          <p>Evaluate the average result per trade using your win rate and average wins and losses. <span class="muted">Expectancy.</span></p>
+        </li>
+
+        <li class="card">
+          <h3>Stress-test the risk</h3>
+          <p>Explore possible outcomes and determine how different risk settings could affect your account. <span class="muted">Monte Carlo.</span></p>
+        </li>
+
+        <li class="card">
+          <h3>Size each trade</h3>
+          <p>Calculate position size using your risk budget, entry and stop-loss. <span class="muted">Position Size.</span></p>
+        </li>
+
+        <li class="card">
+          <h3>Plan for drawdowns</h3>
+          <p>Understand the return required to recover from account losses. <span class="muted">Drawdown Recovery.</span></p>
+        </li>
       </ol>
     </section>
 
     <aside class="card cta" aria-label="Trading Journal Pro">
       <h2>Trading Journal Pro</h2>
-      <p>These tools work from assumptions. A journal shows what you actually did: your real win rate, average R and drawdowns.</p>
-      <a class="btn" href="https://nexus-studio-1ld.pages.dev" target="_blank" rel="noopener noreferrer">Visit Trading Journal Pro</a>
+      <p>
+        Calculators help you evaluate assumptions. A trading journal helps
+        you understand your actual performance by tracking trades, results,
+        statistics and drawdowns over time.
+      </p>
+      <a
+        class="btn"
+        href="https://nexus-studio-1ld.pages.dev"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Explore Trading Journal Pro</a>
     </aside>
+
   </main>
+
   <div id="site-footer"></div>
-  <script src="assets/js/app.js?v=3" data-root="./"></script>
+
+  <script src="assets/js/app.js?v=4" data-root="./"></script>
 </body>
 </html>
