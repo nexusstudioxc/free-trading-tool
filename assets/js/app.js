@@ -1,31 +1,40 @@
+
 /* Shared header, footer, appearance menu and active-page state for every page. */
 (function () {
   "use strict";
+
   // Each HTML page declares its own relative project root on this script tag.
   // This keeps links correct on localhost and GitHub Pages project subpaths.
   var ROOT = new URL(document.currentScript.getAttribute("data-root") || "./", window.location.href);
-  var REPO_URL = "https://github.com/YOUR-USERNAME/nexus-free-trading-tools"; // PLACEHOLDER: set the real repository URL
+  var REPO_URL = "https://github.com/nexusstudioxc/free-trading-tool";
+
   var TOOLS = [
     ["monte-carlo", "Monte Carlo"],
     ["position-size", "Position Size"],
     ["expectancy", "Expectancy"],
     ["drawdown-recovery", "Drawdown Recovery"]
   ];
+
   var LINKS = [
     ["Website", "https://nexus-studio-1ld.pages.dev"],
     ["Telegram Support: @Nexushqh", "https://t.me/Nexushqh"],
     ["X (Business): @Nexusstudioxc", "https://x.com/Nexusstudioxc"],
-    ["GitHub Repo https://github.com/nexusstudioxc/free-trading-tool", REPO_URL]
+    ["GitHub Repository", REPO_URL]
   ];
+
   var current = document.body.getAttribute("data-page");
 
-  function url(path) { return new URL(path, ROOT).href; }
+  function url(path) {
+    return new URL(path, ROOT).href;
+  }
+
   function toolLinks() {
     return TOOLS.map(function (t) {
       return '<a href="' + url("tools/" + t[0] + "/index.html") + '"' +
         (t[0] === current ? ' aria-current="page"' : "") + ">" + t[1] + "</a>";
     }).join("");
   }
+
   function external() {
     return LINKS.map(function (l) {
       return '<a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + "</a>";
@@ -62,24 +71,48 @@
     themeSelect.value = window.NexusTheme.get("theme");
     styleSelect.value = window.NexusTheme.get("style");
   }
+
   function setOpen(open) {
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
     button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   }
-  button.addEventListener("click", function () { setOpen(panel.hidden); });
+
+  button.addEventListener("click", function () {
+    setOpen(panel.hidden);
+  });
+
   button.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); themeSelect.focus(); }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      themeSelect.focus();
+    }
   });
-  document.addEventListener("pointerdown", function (e) { if (!wrap.contains(e.target)) setOpen(false); });
+
+  document.addEventListener("pointerdown", function (e) {
+    if (!wrap.contains(e.target)) setOpen(false);
+  });
+
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !panel.hidden) { setOpen(false); button.focus(); }
+    if (e.key === "Escape" && !panel.hidden) {
+      setOpen(false);
+      button.focus();
+    }
   });
+
   wrap.addEventListener("focusout", function (e) {
     if (e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false);
   });
-  themeSelect.addEventListener("change", function () { window.NexusTheme.set("theme", themeSelect.value); });
-  styleSelect.addEventListener("change", function () { window.NexusTheme.set("style", styleSelect.value); });
+
+  themeSelect.addEventListener("change", function () {
+    window.NexusTheme.set("theme", themeSelect.value);
+  });
+
+  styleSelect.addEventListener("change", function () {
+    window.NexusTheme.set("style", styleSelect.value);
+  });
+
   document.addEventListener("nexus:appearance", sync);
   sync();
 })();
