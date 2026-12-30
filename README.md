@@ -4,7 +4,7 @@
 
 Nexus Free Trading Tools is a collection of free trading calculators and analytical tools designed to help traders understand risk, evaluate performance, and make more informed decisions.
 
-Built by **Nexus Studio**, the collection focuses on practical functionality, clear calculations, and straightforward interfaces — without unnecessary complexity.
+Built by **Nexus Studio**, the collection focuses on practical functionality, clear calculations, and straightforward interfaces without unnecessary complexity.
 
 All calculations run locally in your browser. No account is required, and your trading inputs stay on your device.
 
